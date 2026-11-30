@@ -62,7 +62,7 @@ function Combat.update()
                     local hit = Whip.hits[k]
                     if Collision.circles(hit.x, hit.y, hit.r, e.x, e.y, e.def.RADIUS) then
                         e.lastWhipSwing = Whip.swingId
-                        e.hp = e.hp - Whip.DAMAGE * Stats.damageMult
+                        e.hp = e.hp - Whip.damage() * Stats.damageMult
                         if e.hp <= 0 then
                             killEnemy(e)
                         end

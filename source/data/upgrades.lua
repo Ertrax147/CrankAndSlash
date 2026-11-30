@@ -110,6 +110,27 @@ Upgrades.LIST = {
         apply = function() Stats.meleeMult = Stats.meleeMult + Upgrades.MELEE_STEP end,
     },
     {
+        name = "Pistola +",
+        icon = "images/icons/pistola_mas",
+        text = "+1 bala por disparo (maximo 3)",
+        apply = function() Ranged.level = Ranged.level + 1 end,
+        available = function() return Ranged.unlocked and Ranged.level < Ranged.MAX_LEVEL end,
+    },
+    {
+        name = "Latigo +",
+        icon = "images/icons/latigo_mas",
+        text = "+20% de alcance y +1 de dano",
+        apply = function() Whip.level = Whip.level + 1 end,
+        available = function() return Whip.unlocked and Whip.level < Whip.MAX_LEVEL end,
+    },
+    {
+        name = "Rayo +",
+        icon = "images/icons/rayo_mas",
+        text = "+1 rayo a la vez y mas seguidos",
+        apply = function() Lightning.level = Lightning.level + 1 end,
+        available = function() return Lightning.unlocked and Lightning.level < Lightning.MAX_LEVEL end,
+    },
+    {
         name = "Punteria",
         icon = "images/icons/punteria",
         text = "+" .. percent(Upgrades.FIRE_RATE_STEP) .. "% de cadencia de la pistola",
