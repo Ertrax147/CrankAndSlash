@@ -134,6 +134,8 @@ def run(seed, debug_hitboxes):
             press_a, press_b = rnd.random() < 0.15, rnd.random() < 0.1
         elif menu_open:
             press_a = rnd.random() < 0.15   # elige una mejora
+        else:
+            press_b = rnd.random() < 0.05   # suelta la descarga de la manivela si hay energia
         crank = rnd.choice((0, 0, 5, 20, -15))
         lua.eval(f"Harness.setInput({str(up).lower()}, {str(down).lower()}, {str(left).lower()}, "
                  f"{str(right).lower()}, {str(press_a).lower()}, {crank}, {str(press_b).lower()})")
