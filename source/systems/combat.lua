@@ -14,6 +14,7 @@ local function killEnemy(e)
         end
     end
     Effects.puff(e.x, e.y)
+    Game.kills = Game.kills + 1
     Enemy.pool:release(e)
 end
 

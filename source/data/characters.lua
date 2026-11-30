@@ -41,6 +41,16 @@ Characters = {
     },
 }
 
+-- Lo que el personaje trae al empezar una partida normal (la pantalla de pruebas elige a mano). Por ahora
+-- ninguno trae algo especial.
+function Characters.applyStart(character)
+end
+
+-- Las lineas de texto con que se presenta un personaje al elegirlo
+function Characters.describe(character)
+    return { "Mecanismo: " .. (character.CRANK_PIVOT_X and "manivela" or "ninguno") }
+end
+
 -- Orden en que se ofrecen al elegir
 Characters.LIST = {
     Characters.CIENTIFICO, Characters.CIENTIFICO_REDONDO, Characters.CIENTIFICO_NUBE,

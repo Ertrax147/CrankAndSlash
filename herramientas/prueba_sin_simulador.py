@@ -33,6 +33,7 @@ local gfx = {
     setColor = noop, fillRect = noop, drawRect = noop, drawText = noop, drawLine = noop,
     fillCircleAtPoint = noop, setLineWidth = noop, drawCircleAtPoint = noop, fillPolygon = noop, clear = noop,
     getTextSize = function(text) return #text * 7, 18 end,
+    imageWithText = function() return setmetatable({}, Image) end,
 }
 gfx.image = {
     new = function(path)
@@ -58,6 +59,12 @@ playdate = {
     graphics = gfx,
     kButtonUp = 1, kButtonDown = 2, kButtonLeft = 4, kButtonRight = 8, kButtonA = 16, kButtonB = 32,
     getCrankChange = function() return Input.crank end,
+    -- records guardados: aqui viven en memoria
+    datastore = {
+        stored = nil,
+        read = function() return playdate.datastore.stored end,
+        write = function(data) playdate.datastore.stored = data end,
+    },
     buttonIsPressed = function(b) return Input.held[b] or false end,
     buttonJustPressed = function(b) return Input.pressed[b] or false end,
 }
@@ -68,9 +75,9 @@ function import(name)
     chunk()
 end
 
-function Harness.setInput(up, down, left, right, a, crank)
+function Harness.setInput(up, down, left, right, a, crank, b)
     Input.held = { [1] = up, [2] = down, [4] = left, [8] = right }
-    Input.pressed = { [1] = up, [2] = down, [4] = left, [8] = right, [16] = a }
+    Input.pressed = { [1] = up, [2] = down, [4] = left, [8] = right, [16] = a, [32] = b or false }
     Input.crank = crank
 end
 
@@ -106,21 +113,30 @@ def run(seed, debug_hitboxes):
         lua.execute("Config.DEBUG_HITBOXES = true")
 
     up = down = left = right = False
-    stats = {"niveles": 0, "rondas": 0, "jefes": 0, "muertes": 0, "menu_abierto": 0}
+    stats = {"niveles": 0, "rondas": 0, "jefes": 0, "muertes": 0, "victorias": 0, "menu_abierto": 0}
+    seen_states = set()
     last_round = 1
     for frame in range(FRAMES_PER_RUN):
         if frame % 25 == 0:  # cambia de direccion cada tanto
             up, down, left, right = (rnd.random() < 0.4 for _ in range(4))
-        menu_open = lua.eval("LevelMenu.isOpen()")
-        game_over = lua.eval("Player.hp <= 0")
-        # con el menu abierto o en game over se aprieta A de vez en cuando; en el menu tambien arriba/abajo
-        press_a = (menu_open or game_over) and rnd.random() < 0.15
-        # los primeros cuadros estan en la pantalla de pruebas (izq/der cambian el personaje); A empieza
-        if frame == 20:
-            press_a = True
+        state = lua.eval("State.current")
+        seen_states.add(state)
+        menu_open = state == "game" and lua.eval("LevelMenu.isOpen()")
+        # A y B segun la pantalla: se recorren todas (titulo, elegir personaje, pruebas, partida y fin)
+        press_a = press_b = False
+        if state == "title":
+            press_a, press_b = rnd.random() < 0.06, rnd.random() < 0.03
+        elif state == "select":
+            press_a, press_b = rnd.random() < 0.15, rnd.random() < 0.02
+        elif state == "test_menu":
+            press_a, press_b = rnd.random() < 0.08, rnd.random() < 0.02
+        elif state == "end":
+            press_a, press_b = rnd.random() < 0.15, rnd.random() < 0.1
+        elif menu_open:
+            press_a = rnd.random() < 0.15   # elige una mejora
         crank = rnd.choice((0, 0, 5, 20, -15))
         lua.eval(f"Harness.setInput({str(up).lower()}, {str(down).lower()}, {str(left).lower()}, "
-                 f"{str(right).lower()}, {str(press_a).lower()}, {crank})")
+                 f"{str(right).lower()}, {str(press_a).lower()}, {crank}, {str(press_b).lower()})")
 
         # cambia de personaje jugable cada tanto, para probar los dibujos y datos de todos
         if frame % 500 == 0:
@@ -138,15 +154,16 @@ def run(seed, debug_hitboxes):
             lua.execute(f'Player.boltMode = "{modes[(frame // 500 + seed) % 4]}"')
             lua.execute(f'Player.setMechanism("{("CRANK", "WHEEL")[(frame // 500) % 2]}")')
 
-        # empujones para llegar rapido a situaciones raras
-        if frame % 150 == 0:
-            lua.execute("if Xp and not LevelMenu.isOpen() then Xp.add(Xp.needed() * 2) end")  # sube 2 niveles
-        if frame % 200 == 100:
-            lua.execute("Round.timeLeft = 0.01")  # fuerza el cambio de ronda
-        if frame % 400 == 0:
-            lua.execute("Energy.value = Energy.MAX")
-        if frame % 400 == 200:
-            lua.execute("Energy.value = Energy.MAX * 0.4")  # energia media: pocos rayos
+        # empujones para llegar rapido a situaciones raras (solo durante la partida)
+        if state == "game":
+            if frame % 150 == 0:
+                lua.execute("if not LevelMenu.isOpen() then Xp.add(Xp.needed() * 2) end")  # sube 2 niveles
+            if frame % 200 == 100:
+                lua.execute("Round.timeLeft = 0.01")  # fuerza el cambio de ronda
+            if frame % 400 == 0:
+                lua.execute("Energy.value = Energy.MAX")
+            if frame % 400 == 200:
+                lua.execute("Energy.value = Energy.MAX * 0.4")  # energia media: pocos rayos
 
         ok, err = lua.eval("Harness.frame()")
         if not ok:
@@ -154,8 +171,8 @@ def run(seed, debug_hitboxes):
 
         if menu_open:
             stats["menu_abierto"] += 1
-        if game_over:
-            stats["muertes"] += 1
+        if state == "end":
+            stats["muertes" if lua.eval("Game.result") == "lose" else "victorias"] += 1
         round_now = lua.eval("Round.number")
         if round_now != last_round:
             stats["rondas"] += 1
@@ -167,10 +184,13 @@ def run(seed, debug_hitboxes):
     missing = list(lua.eval("Harness.missing").values()) if lua.eval("#Harness.missing") > 0 else []
     if missing:
         return f"imagenes que faltan: {missing}"
+    if "game" not in seen_states:
+        return f"nunca se llego a la partida (pantallas vistas: {sorted(seen_states)})"
     print(f"   semilla {seed}{' (con hitbox)' if debug_hitboxes else ''}: ok "
           f"- nivel final {stats['niveles']}, {stats['rondas']} cambios de ronda, "
           f"{stats['jefes']} cuadros con jefe vivo, {stats['menu_abierto']} cuadros con menu abierto, "
-          f"{stats['muertes']} cuadros en game over")
+          f"{stats['muertes']} cuadros en derrota, {stats['victorias']} en victoria, "
+          f"pantallas: {','.join(sorted(seen_states))}")
     return None
 
 
