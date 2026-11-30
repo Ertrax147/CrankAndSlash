@@ -6,7 +6,8 @@ Stats = {}
 function Stats.reset()
     Stats.hpBonus = 0       -- vida maxima extra (se suma a Player.MAX_HP)
     Stats.speedMult = 1     -- multiplica la velocidad de movimiento
-    Stats.damageMult = 1    -- multiplica el dano del arma y de la pistola
+    Stats.damageMult = 1    -- multiplica el dano de todas las armas
+    Stats.meleeMult = 1     -- multiplica ademas el dano de las armas que giran (mejora "Acero")
     Stats.energyMult = 1    -- multiplica la energia que da cada giro de la manivela
     Stats.fireRateMult = 1  -- multiplica la cadencia de disparo de la pistola
     Stats.pickupBonus = 0   -- pixeles extra de alcance para recoger gemas

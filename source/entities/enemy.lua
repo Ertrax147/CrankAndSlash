@@ -7,7 +7,9 @@ Enemy = {
 }
 
 local function newEnemyObject()
-    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, hitTimer = 0, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
+    local hitTimers = {} -- cuanto falta para que cada arma que gira pueda volver a golpearlo (ver Weapon.MAX)
+    for i = 1, Weapon.MAX do hitTimers[i] = 0 end
+    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
 end
 
 -- Los dos cuadros de animacion de cada tipo, cargados una sola vez: frames[tipo][1] y frames[tipo][2]
@@ -68,7 +70,7 @@ local function spawnOfType(def)
     e.def = def
     e.hp = def.HP * Difficulty.hpMult() -- mas vida en las rondas altas
     e.maxHp = e.hp -- para dibujar la barra de vida del jefe
-    e.hitTimer = 0
+    for i = 1, Weapon.MAX do e.hitTimers[i] = 0 end
     e.lastWhipSwing = 0 -- ningun golpe de latigo lo ha tocado todavia
     e.prevHp = e.hp
     e.flash = 0
@@ -152,7 +154,9 @@ function Enemy.update(dt)
                 e.x = e.x + dirX * e.def.SPEED * dt
                 e.y = e.y + dirY * e.def.SPEED * dt
             end
-            if e.hitTimer > 0 then e.hitTimer = e.hitTimer - dt end
+            for i = 1, Weapon.MAX do
+                if e.hitTimers[i] > 0 then e.hitTimers[i] = e.hitTimers[i] - dt end
+            end
             -- si perdio vida desde el cuadro anterior, destella un momento (efecto opcional, ver Effects)
             if e.hp < e.prevHp then e.flash = Effects.HIT_FLASH_TIME end
             e.prevHp = e.hp

@@ -12,7 +12,8 @@ Upgrades = {
     ENERGY_STEP = 0.10,   -- +10% de energia por giro de manivela
     FIRE_RATE_STEP = 0.10, -- +10% de cadencia de la pistola
     PICKUP_STEP = 14,     -- pixeles extra de alcance para recoger gemas
-    REACH_STEP = 0.15     -- +15% de distancia a la que gira el arma
+    REACH_STEP = 0.15,    -- +15% de distancia a la que gira el arma
+    MELEE_STEP = 0.3      -- +30% de dano en las armas que giran (mejora "Acero")
 }
 
 -- Convierte 0.15 en "15" para escribirlo en las descripciones
@@ -80,6 +81,33 @@ Upgrades.LIST = {
         text = "Arma nueva: rayo sobre un enemigo",
         apply = function() Lightning.unlocked = true end,
         available = function() return not Lightning.unlocked end, -- solo se ofrece una vez
+    },
+    {
+        name = "Espada larga",
+        icon = "images/icons/espada",
+        text = "Arma nueva: gira al otro lado",
+        apply = function() Weapon.add("ESPADA_LARGA") end,
+        available = function() return Weapon.canAdd("ESPADA_LARGA") end, -- solo si no la tienes
+    },
+    {
+        name = "Maza",
+        icon = "images/icons/maza",
+        text = "Arma nueva: gira al otro lado",
+        apply = function() Weapon.add("MAZA") end,
+        available = function() return Weapon.canAdd("MAZA") end,
+    },
+    {
+        name = "Mandoble",
+        icon = "images/icons/mandoble",
+        text = "Arma nueva: lenta, pero pega doble",
+        apply = function() Weapon.add("MANDOBLE") end,
+        available = function() return Weapon.canAdd("MANDOBLE") end,
+    },
+    {
+        name = "Acero",
+        icon = "images/icons/acero",
+        text = "+" .. percent(Upgrades.MELEE_STEP) .. "% de dano en las armas que giran",
+        apply = function() Stats.meleeMult = Stats.meleeMult + Upgrades.MELEE_STEP end,
     },
     {
         name = "Punteria",

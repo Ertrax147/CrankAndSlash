@@ -116,9 +116,60 @@ def crosshair():  # Punteria
     return img
 
 
+def sword():  # Espada larga
+    img, d = canvas()
+    d.polygon([(10, 14), (10, 3), (11, 1), (12, 1), (13, 3), (13, 14)], fill=B)   # hoja
+    d.line([(11, 4), (11, 13)], fill=W); d.line([(12, 4), (12, 13)], fill=W)       # canal de la hoja
+    d.rectangle((6, 14, 17, 16), fill=B)                                           # guarda
+    d.rectangle((10, 17, 13, 21), fill=B)                                          # empunadura
+    d.ellipse((9, 21, 14, 23), fill=B)                                             # pomo
+    return img
+
+
+def greatsword():  # Mandoble: mas larga y ancha, con la guarda en cruz
+    img, d = canvas()
+    d.polygon([(9, 16), (9, 3), (11, 0), (12, 0), (14, 3), (14, 16)], fill=B)
+    d.line([(11, 3), (11, 15)], fill=W); d.line([(12, 3), (12, 15)], fill=W)
+    d.rectangle((4, 16, 19, 18), fill=B)
+    d.rectangle((4, 15, 5, 16), fill=B); d.rectangle((18, 15, 19, 16), fill=B)    # puntas de la guarda
+    d.rectangle((10, 19, 13, 23), fill=B)
+    return img
+
+
+def mace():  # Maza: cabeza con pinchos y mango
+    img, d = canvas()
+    d.ellipse((5, 2, 18, 15), fill=B)
+    d.ellipse((8, 5, 11, 8), fill=W)                                               # brillo
+    for (x, y) in ((11, 0), (11, 1), (3, 8), (4, 8), (19, 8), (20, 8), (5, 3), (17, 3), (5, 13), (17, 13)):
+        d.point((x, y), fill=B)                                                    # pinchos
+    d.rectangle((10, 15, 13, 22), fill=B)                                          # mango
+    d.line([(11, 16), (11, 21)], fill=W)
+    return img
+
+
+def anvil():  # Acero: un yunque
+    img, d = canvas()
+    d.polygon([(0, 6), (6, 6), (6, 9), (0, 7)], fill=B)                            # cuerno
+    d.rectangle((4, 5, 21, 9), fill=B)                                             # cara
+    d.polygon([(8, 9), (17, 9), (15, 15), (10, 15)], fill=B)                       # cintura
+    d.rectangle((5, 15, 20, 19), fill=B)                                           # base
+    d.rectangle((7, 6, 12, 6), fill=W)                                             # brillo
+    return img
+
+
+def with_plus(img):
+    """Le agrega un + en la esquina de arriba a la derecha: asi una mejora de arma se distingue del arma."""
+    out = img.copy(); d = ImageDraw.Draw(out)
+    d.rectangle((16, 0, 23, 7), fill=W)
+    d.rectangle((19, 1, 20, 6), fill=B); d.rectangle((17, 3, 22, 4), fill=B)
+    return out
+
+
 ICONS = {
     'vitalidad': heart, 'fuerza': fist, 'rapidez': speed, 'carga': battery, 'alcance': reach,
     'iman': magnet, 'pistola': pistol, 'latigo': whip, 'rayo': bolt, 'punteria': crosshair,
+    'espada': sword, 'mandoble': greatsword, 'maza': mace, 'acero': anvil,
+    'pistola_mas': lambda: with_plus(pistol()), 'latigo_mas': lambda: with_plus(whip()), 'rayo_mas': lambda: with_plus(bolt()),
 }
 
 os.makedirs('source/images/icons', exist_ok=True)
