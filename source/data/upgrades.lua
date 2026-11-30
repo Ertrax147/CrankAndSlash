@@ -131,6 +131,20 @@ Upgrades.LIST = {
         available = function() return Lightning.unlocked and Lightning.level < Lightning.MAX_LEVEL end,
     },
     {
+        name = "Escudo",
+        icon = "images/icons/escudo",
+        text = "Bloquea un golpe y se recarga solo",
+        apply = function() Stats.shield = true end,
+        available = function() return not Stats.shield end,
+    },
+    {
+        name = "Regeneracion",
+        icon = "images/icons/regeneracion",
+        text = "Te cura 1 de vida cada cierto tiempo (mas seguido en cada nivel)",
+        apply = function() Stats.regenLevel = Stats.regenLevel + 1 end,
+        available = function() return Stats.regenLevel < #Player.REGEN_TIMES end,
+    },
+    {
         name = "Punteria",
         icon = "images/icons/punteria",
         text = "+" .. percent(Upgrades.FIRE_RATE_STEP) .. "% de cadencia de la pistola",

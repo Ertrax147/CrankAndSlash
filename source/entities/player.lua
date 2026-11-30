@@ -6,6 +6,9 @@ Player = {
     SPEED = 90,        -- pixeles por segundo
     MAX_HP = 5,
     INVULN_TIME = 1.0, -- segundos sin recibir dano despues de un golpe
+    SHIELD_RECHARGE = 20, -- segundos que tarda en volver el escudo despues de bloquear un golpe
+    SHIELD_BLOCK_INVULN = 0.5, -- segundos sin dano justo despues de que el escudo bloquea
+    REGEN_TIMES = { 24, 16, 10 }, -- segundos entre cada punto de vida que cura la regeneracion, segun su nivel
     FRAME_TIME = 0.15, -- segundos que dura cada cuadro de la caminata
     mechanism = "CRANK", -- que gira en la caja: "CRANK" (manivela) o "WHEEL" (volante), lo cambia la pantalla de pruebas
     boltMode = "BODY", -- de donde salen los rayos: "BODY", "ANTENNA", "BOTH" o "NONE" (lo cambia la pantalla de pruebas)
@@ -56,6 +59,8 @@ function Player.reset()
     Player.y = Config.SCREEN_H / 2
     Player.hp = Stats.maxHp()
     Player.invuln = 0
+    Player.shieldTimer = 0    -- segundos que faltan para que vuelva el escudo (0 = listo)
+    Player.regenTimer = 0     -- segundos desde la ultima curacion de la regeneracion
     Player.walkTime = 0       -- cuanto lleva caminando (elige el cuadro del dibujo)
     Player.facingLeft = false -- hacia donde mira
     Player.crankAngle = 0     -- angulo de la manivela de la caja (radianes)
@@ -95,10 +100,34 @@ function Player.update(dt)
         Player.invuln = Player.invuln - dt
         if Player.invuln < 0 then Player.invuln = 0 end
     end
+    if Player.shieldTimer > 0 then Player.shieldTimer = math.max(0, Player.shieldTimer - dt) end
+    -- regeneracion: cura 1 de vida cada cierto tiempo (menos mientras mas nivel)
+    if Stats.regenLevel > 0 and Player.hp < Stats.maxHp() then
+        Player.regenTimer = Player.regenTimer + dt
+        if Player.regenTimer >= Player.REGEN_TIMES[Stats.regenLevel] then
+            Player.regenTimer = 0
+            Player.hp = Player.hp + 1
+            Sound.play("heal")
+        end
+    else
+        Player.regenTimer = 0
+    end
+end
+
+-- true si el escudo esta puesto y listo para bloquear un golpe
+function Player.shieldReady()
+    return Stats.shield and Player.shieldTimer <= 0
 end
 
 function Player.hurt(amount)
     if Player.invuln > 0 then return end
+    if Player.shieldReady() then
+        -- el escudo absorbe el golpe completo y tarda en recargarse
+        Player.shieldTimer = Player.SHIELD_RECHARGE
+        Player.invuln = Player.SHIELD_BLOCK_INVULN
+        Sound.play("select")
+        return
+    end
     Player.hp = Player.hp - amount
     Player.invuln = Player.INVULN_TIME
     Effects.shake()
@@ -208,6 +237,15 @@ end
 -- Dibuja al personaje en el centro de la pantalla: rayos, manivela y cuerpo (alterna cuadros al
 -- caminar y se voltea al ir a la izquierda)
 function Player.draw()
+    -- escudo listo: un aro alrededor del personaje
+    if Player.shieldReady() then
+        local sx, sy = Camera.toScreen(Player.x, Player.y)
+        gfx.setColor(gfx.kColorBlack)
+        gfx.setLineWidth(1)
+        gfx.drawCircleAtPoint(sx, sy, Player.RADIUS + 7)
+        gfx.setColor(gfx.kColorWhite)
+        gfx.drawCircleAtPoint(sx, sy, Player.RADIUS + 8)
+    end
     -- parpadea mientras es invulnerable
     if Player.invuln > 0 and math.floor(Player.invuln * 10) % 2 == 0 then return end
     local frame = math.floor(Player.walkTime / Player.FRAME_TIME) % 2 + 1

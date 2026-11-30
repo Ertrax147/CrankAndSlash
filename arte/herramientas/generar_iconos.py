@@ -157,6 +157,14 @@ def anvil():  # Acero: un yunque
     return img
 
 
+def shield():  # Escudo: forma clasica con una franja clara
+    img, d = canvas()
+    d.polygon([(3, 2), (20, 2), (20, 12), (11, 22), (3, 12)], fill=B)
+    d.polygon([(6, 5), (17, 5), (17, 11), (11, 18), (6, 11)], fill=W)
+    d.rectangle((10, 5, 12, 17), fill=B)
+    return img
+
+
 def with_plus(img):
     """Le agrega un + en la esquina de arriba a la derecha: asi una mejora de arma se distingue del arma."""
     out = img.copy(); d = ImageDraw.Draw(out)
@@ -169,6 +177,7 @@ ICONS = {
     'vitalidad': heart, 'fuerza': fist, 'rapidez': speed, 'carga': battery, 'alcance': reach,
     'iman': magnet, 'pistola': pistol, 'latigo': whip, 'rayo': bolt, 'punteria': crosshair,
     'espada': sword, 'mandoble': greatsword, 'maza': mace, 'acero': anvil,
+    'escudo': shield, 'regeneracion': lambda: with_plus(heart()),
     'pistola_mas': lambda: with_plus(pistol()), 'latigo_mas': lambda: with_plus(whip()), 'rayo_mas': lambda: with_plus(bolt()),
 }
 

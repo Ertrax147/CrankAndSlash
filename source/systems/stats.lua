@@ -12,6 +12,8 @@ function Stats.reset()
     Stats.fireRateMult = 1  -- multiplica la cadencia de disparo de la pistola
     Stats.pickupBonus = 0   -- pixeles extra de alcance para recoger gemas
     Stats.reachMult = 1     -- multiplica la distancia a la que gira el arma del jugador
+    Stats.shield = false    -- true si tiene la mejora "Escudo" (bloquea un golpe y se recarga)
+    Stats.regenLevel = 0    -- nivel de "Regeneracion" (0 = no la tiene): cura 1 de vida cada cierto tiempo
 end
 
 -- Suma lo propio del personaje (ver data/characters.lua) a las estadisticas recien reiniciadas
