@@ -68,6 +68,7 @@ playdate = {
         end },
     },
     -- records guardados: aqui viven en memoria
+    getSystemMenu = function() return { addMenuItem = function() end, addCheckmarkMenuItem = function() end } end,
     datastore = {
         stored = nil,
         read = function() return playdate.datastore.stored end,

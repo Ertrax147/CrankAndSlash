@@ -52,6 +52,11 @@ Game.start() -- deja todos los modulos con valores validos desde el primer cuadr
 TestMenu.reset()
 State.change("title")
 
+-- Menu del sistema (boton Menu de la consola): volver al titulo y activar o quitar el sonido
+local menu = playdate.getSystemMenu()
+menu:addMenuItem("Titulo", function() State.change("title") end)
+menu:addCheckmarkMenuItem("Sonido", Sound.enabled, function(value) Sound.enabled = value end)
+
 function playdate.update()
     Sound.update(Config.DT)
     State.update(Config.DT)
