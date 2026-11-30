@@ -13,6 +13,14 @@ function Stats.reset()
     Stats.reachMult = 1     -- multiplica la distancia a la que gira el arma del jugador
 end
 
+-- Suma lo propio del personaje (ver data/characters.lua) a las estadisticas recien reiniciadas
+function Stats.applyCharacter(character)
+    Stats.hpBonus = Stats.hpBonus + (character.HP_BONUS or 0)
+    Stats.speedMult = Stats.speedMult * (character.SPEED_MULT or 1)
+    Stats.damageMult = Stats.damageMult * (character.DAMAGE_MULT or 1)
+    Stats.energyMult = Stats.energyMult * (character.ENERGY_MULT or 1)
+end
+
 -- Vida maxima actual del jugador
 function Stats.maxHp()
     return Player.MAX_HP + Stats.hpBonus

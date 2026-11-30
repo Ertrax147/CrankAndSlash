@@ -28,6 +28,16 @@ function Game.setDefaults()
     Map.setFloor("GRASS")
 end
 
+-- Deja listo lo que el personaje trae al empezar una partida normal: su arma que gira y las armas
+-- extra (ver data/characters.lua). La pantalla de pruebas, en cambio, elige a mano.
+function Game.applyCharacterStart(character)
+    Weapon.startingType = character.START_WEAPON or "ESPADA_LARGA"
+    local extras = character.START_EXTRAS or {}
+    Ranged.startUnlocked = extras.pistol or false
+    Whip.startUnlocked = extras.whip or false
+    Lightning.startUnlocked = extras.lightning or false
+end
+
 -- Empieza una partida desde cero (se llama al arrancar, al jugar de nuevo y desde las pantallas de
 -- eleccion). Usa lo que haya en Player.character y en los ajustes de antes de empezar.
 function Game.start()
@@ -35,6 +45,7 @@ function Game.start()
     Round.reset()
     Xp.reset()
     Stats.reset()
+    Stats.applyCharacter(Player.character)
     Player.reset()
     Camera.reset()
     Weapon.reset()

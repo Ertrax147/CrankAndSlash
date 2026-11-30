@@ -28,11 +28,27 @@ function CharacterSelect.enter()
     end
 end
 
+-- Las lineas con que se presenta un personaje: vida, velocidad, arma y lo que lo hace distinto
+local function describe(character)
+    local lines = {
+        "Vida: " .. (Player.MAX_HP + (character.HP_BONUS or 0)),
+        "Velocidad: " .. math.floor((character.SPEED_MULT or 1) * 100 + 0.5) .. "%",
+    }
+    lines[#lines + 1] = "Arma: " .. WeaponTypes[character.START_WEAPON or "ESPADA_LARGA"].NAME
+    local extras = character.START_EXTRAS or {}
+    if extras.pistol then lines[#lines + 1] = "Extra: pistola" end
+    if extras.whip then lines[#lines + 1] = "Extra: latigo" end
+    if extras.lightning then lines[#lines + 1] = "Extra: rayo" end
+    if character.DAMAGE_MULT then lines[#lines + 1] = "Dano: +" .. math.floor((character.DAMAGE_MULT - 1) * 100 + 0.5) .. "%" end
+    if character.ENERGY_MULT then lines[#lines + 1] = "Energia: +" .. math.floor((character.ENERGY_MULT - 1) * 100 + 0.5) .. "%" end
+    return lines
+end
+
 -- Empieza una partida normal con el personaje elegido
 local function startGame()
     Game.setDefaults()
     Player.setCharacter(Characters.LIST[index])
-    Characters.applyStart(Characters.LIST[index])
+    Game.applyCharacterStart(Characters.LIST[index])
     Game.start()
     State.change("game")
 end
@@ -71,7 +87,7 @@ function CharacterSelect.draw()
 
     -- nombre y datos, a la derecha
     gfx.drawText(character.NAME, 220, 46)
-    local lines = Characters.describe(character)
+    local lines = describe(character)
     for i = 1, #lines do
         gfx.drawText(lines[i], 220, 72 + (i - 1) * 20)
     end
