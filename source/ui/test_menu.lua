@@ -113,6 +113,11 @@ rows[12] = {
     options = { { text = "No", value = false }, { text = "Si", value = true } },
     apply = function(enabled) Effects.startEnabled = enabled end,
 }
+rows[13] = {
+    label = "Sonido", index = 1,
+    options = { { text = "Si", value = true }, { text = "No", value = false } },
+    apply = function(enabled) Sound.enabled = enabled end,
+}
 local cursor = 1 -- fila seleccionada
 local scroll = 0 -- cuantas filas de arriba estan escondidas (la lista se desplaza si hay mas de VISIBLE_ROWS)
 

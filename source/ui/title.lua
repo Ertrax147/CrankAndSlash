@@ -34,6 +34,7 @@ function Title.update(dt)
     clock = clock + dt
     Camera.x = Camera.x + SCROLL_SPEED * dt
     if playdate.buttonJustPressed(playdate.kButtonA) then
+        Sound.play("select")
         State.change("select")
     elseif Config.DEBUG_MENU and playdate.buttonJustPressed(playdate.kButtonB) then
         State.change("test_menu")

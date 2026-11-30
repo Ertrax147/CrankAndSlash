@@ -31,6 +31,7 @@ local function release()
     Energy.value = 0
     Discharge.timer = Discharge.TIME
     Discharge.count = Discharge.count + 1
+    Sound.play("discharge")
     Player.invuln = math.max(Player.invuln, Discharge.SHIELD_TIME)
     Effects.shake()
 

@@ -15,6 +15,7 @@ local function killEnemy(e)
     end
     Effects.puff(e.x, e.y)
     Game.kills = Game.kills + 1
+    Sound.play("kill")
     Enemy.pool:release(e)
 end
 

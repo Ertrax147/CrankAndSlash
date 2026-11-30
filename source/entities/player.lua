@@ -102,6 +102,7 @@ function Player.hurt(amount)
     Player.hp = Player.hp - amount
     Player.invuln = Player.INVULN_TIME
     Effects.shake()
+    Sound.play("hurt")
 end
 
 -- Numero pseudoaleatorio entre 0 y 1 que depende solo de a, b y c (no toca math.random,

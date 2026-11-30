@@ -18,7 +18,7 @@ FRAMES_PER_RUN = 4000
 SEEDS = (1, 2, 3)
 
 LUA_STUBS = r"""
-Harness = { missing = {} }
+Harness = { missing = {}, notes = 0 }
 local function noop() end
 
 local Image = {}
@@ -59,6 +59,14 @@ playdate = {
     graphics = gfx,
     kButtonUp = 1, kButtonDown = 2, kButtonLeft = 4, kButtonRight = 8, kButtonA = 16, kButtonB = 32,
     getCrankChange = function() return Input.crank end,
+    -- sonido: sintetizadores falsos que solo cuentan las notas que se tocarian
+    sound = {
+        kWaveSquare = 1, kWaveNoise = 2, kWaveTriangle = 3, kWaveSine = 4,
+        synth = { new = function(wave)
+            return { setADSR = function() end, setVolume = function() end,
+                     playNote = function(self, freq, vol, length) Harness.notes = Harness.notes + 1 end }
+        end },
+    },
     -- records guardados: aqui viven en memoria
     datastore = {
         stored = nil,

@@ -59,6 +59,7 @@ end
 -- Termina la partida ("lose" o "win"): anota el record y pasa a la pantalla final
 function Game.finish(result)
     Game.result = result
+    Sound.play(result == "win" and "victory" or "gameover")
     Game.newRecord = Save.record(Round.number, Game.kills, Xp.level, result == "win")
     State.change("end")
 end
@@ -83,7 +84,10 @@ function Game.update(dt)
     if Round.update(dt) then
         Spawner.newRound()
         local roundText = "Ronda " .. Round.number
-        if Difficulty.isBossRound() then roundText = roundText .. " - JEFE!" end
+        if Difficulty.isBossRound() then
+            roundText = roundText .. " - JEFE!"
+            Sound.play("boss")
+        end
         Notices.show("round", roundText)
         -- terminar la ronda WIN_ROUND es ganar (a menos que ya se haya elegido seguir jugando)
         if not Game.endless and Round.number > Config.WIN_ROUND then

@@ -69,6 +69,7 @@ function Gems.update(dt)
         if g.active then g.age = g.age + dt end
         if g.active and Collision.circles(Player.x, Player.y, pickupRadius, g.x, g.y, Gems.HALF_SIZE) then
             Xp.add(g.value)
+            Sound.play("gem")
             Gems.pool:release(g)
         end
     end

@@ -101,6 +101,7 @@ local function strike()
     end
 
     Lightning.strikeId = Lightning.strikeId + 1
+    Sound.play("lightning")
     Lightning.flash = Lightning.FLASH_TIME
     Lightning.targetCount = count
     for i = 1, count do

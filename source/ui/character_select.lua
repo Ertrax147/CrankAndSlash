@@ -39,12 +39,13 @@ end
 
 function CharacterSelect.update(dt)
     clock = clock + dt
-    if playdate.buttonJustPressed(playdate.kButtonLeft) then index = index - 1 end
-    if playdate.buttonJustPressed(playdate.kButtonRight) then index = index + 1 end
+    if playdate.buttonJustPressed(playdate.kButtonLeft) then index = index - 1; Sound.play("move") end
+    if playdate.buttonJustPressed(playdate.kButtonRight) then index = index + 1; Sound.play("move") end
     if index < 1 then index = #Characters.LIST end
     if index > #Characters.LIST then index = 1 end
 
     if playdate.buttonJustPressed(playdate.kButtonA) then
+        Sound.play("select")
         startGame()
     elseif playdate.buttonJustPressed(playdate.kButtonB) then
         State.change("title")

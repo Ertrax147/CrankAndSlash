@@ -92,6 +92,7 @@ end
 local function startSwing()
     Whip.side = chooseSide() -- antes de sumar el golpe: chooseSide mira si ya hubo uno
     Whip.swingId = Whip.swingId + 1
+    Sound.play("whip")
     Whip.timer = Whip.SWING_TIME
     -- igual que Ranged.update: mas energia, menos espera entre golpes
     Whip.cooldown = Whip.BASE_COOLDOWN - (Whip.BASE_COOLDOWN - Whip.MIN_COOLDOWN) * Energy.ratio()

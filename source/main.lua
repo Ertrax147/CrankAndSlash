@@ -27,6 +27,7 @@ import "systems/discharge"
 import "systems/effects"
 import "systems/combat"
 import "systems/spawner"
+import "systems/sound"
 import "systems/state"
 import "systems/save"
 import "systems/game"
@@ -52,6 +53,7 @@ TestMenu.reset()
 State.change("title")
 
 function playdate.update()
+    Sound.update(Config.DT)
     State.update(Config.DT)
     State.draw()
 end

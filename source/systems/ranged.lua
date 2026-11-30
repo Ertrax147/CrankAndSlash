@@ -66,6 +66,7 @@ function Ranged.update(dt)
     local muzzleY = Player.y + Ranged.aimY * reach
     Projectile.spawn(muzzleX, muzzleY, muzzleX + Ranged.aimX, muzzleY + Ranged.aimY)
     Ranged.flash = Ranged.FLASH_TIME
+    Sound.play("shoot")
     -- igual que Weapon.update: mas energia, menos espera entre disparos
     Ranged.cooldown = (Ranged.BASE_COOLDOWN - (Ranged.BASE_COOLDOWN - Ranged.MIN_COOLDOWN) * Energy.ratio()) / Stats.fireRateMult
 end
