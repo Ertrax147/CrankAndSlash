@@ -20,7 +20,7 @@ Enemy = {
 local function newEnemyObject()
     local hitTimers = {} -- cuanto falta para que cada arma que gira pueda volver a golpearlo (ver Weapon.MAX)
     for i = 1, Weapon.MAX do hitTimers[i] = 0 end
-    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, elite = false, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
+    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, elite = false, attackTimer = 0, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
 end
 
 -- Los dos cuadros de animacion de cada tipo, cargados una sola vez: frames[tipo][1] y frames[tipo][2]
@@ -66,6 +66,7 @@ local function activate(e, def)
     e.prevHp = e.hp
     e.flash = 0
     e.elite = false
+    e.attackTimer = (def.ATTACK_COOLDOWN or 0) * (0.5 + math.random()) -- el primer ataque tarda un poco, distinto en cada uno
     e.animTimer = math.random() * def.ANIM_TIME * 2 -- empieza en un punto al azar, asi no aletean todos igual
 end
 
@@ -202,6 +203,12 @@ function Enemy.update(dt)
             if dist > 0 then
                 local dirX = dx / dist
                 local dirY = dy / dist
+                local keep = e.def.KEEP_DISTANCE
+                if keep then
+                    -- enemigo a distancia: se acerca hasta KEEP_DISTANCE, y si el jugador se le acerca mucho, retrocede
+                    if dist < keep * 0.7 then dirX, dirY = -dirX, -dirY
+                    elseif dist < keep then dirX, dirY = 0, 0 end
+                end
                 if e.def.WOBBLE then
                     -- zigzag: se suma un empuje hacia un lado (perpendicular a la direccion al jugador)
                     -- que cambia de lado con el tiempo; animTimer parte distinto en cada enemigo
@@ -211,6 +218,17 @@ function Enemy.update(dt)
                 local speed = e.def.SPEED * (e.elite and Enemy.ELITE_SPEED_MULT or 1)
                 e.x = e.x + dirX * speed * dt
                 e.y = e.y + dirY * speed * dt
+            end
+            if e.def.ATTACK then
+                -- ataca cada ATTACK_COOLDOWN segundos, pero solo si ya se ve en pantalla
+                e.attackTimer = e.attackTimer - dt
+                if e.attackTimer <= 0 then
+                    local screenX, screenY = Camera.toScreen(e.x, e.y)
+                    if screenX > 0 and screenX < Config.SCREEN_W and screenY > 0 and screenY < Config.SCREEN_H then
+                        e.attackTimer = e.def.ATTACK_COOLDOWN
+                        if e.def.ATTACK == "shoot" then EnemyAttacks.shoot(e.x, e.y) else EnemyAttacks.bolt() end
+                    end
+                end
             end
             for i = 1, Weapon.MAX do
                 if e.hitTimers[i] > 0 then e.hitTimers[i] = e.hitTimers[i] - dt end

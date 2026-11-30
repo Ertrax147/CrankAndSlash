@@ -9,6 +9,9 @@
 --   ANIM_TIME: segundos que dura cada cuadro de la animacion
 --   WOBBLE / WOBBLE_SPEED (opcionales): hacen que el enemigo avance en zigzag en vez de en linea recta.
 --     WOBBLE es cuanto se desvia hacia los lados (0 = recto, 1 = mucho) y WOBBLE_SPEED que tan rapido cambia.
+--   KEEP_DISTANCE (opcional): los enemigos que atacan a distancia no se acercan mas que esto al jugador
+--     (retroceden si se les acerca). ATTACK = "shoot" (lanza bolas) o "bolt" (marca una zona y cae un rayo);
+--     ATTACK_COOLDOWN: segundos entre ataques. Solo atacan cuando se ven en pantalla.
 EnemyTypes = {
     FANTASMA = {
         RADIUS = 7, SPEED = 40, HP = 3, DAMAGE = 1, MIN_ROUND = 1, WEIGHT = 100,
@@ -24,6 +27,18 @@ EnemyTypes = {
         RADIUS = 6, SPEED = 55, HP = 2, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 35,
         SPRITE = "images/enemies/arana", ANIM_TIME = 0.15,
         WOBBLE = 1.0, WOBBLE_SPEED = 5,
+    },
+    -- Mago: se mantiene a distancia y lanza bolas lentas hacia el jugador
+    MAGO = {
+        RADIUS = 7, SPEED = 32, HP = 3, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
+        SPRITE = "images/enemies/mago", ANIM_TIME = 0.35,
+        KEEP_DISTANCE = 110, ATTACK = "shoot", ATTACK_COOLDOWN = 2.4,
+    },
+    -- Ojo: flota a distancia y marca una zona donde cae un rayo (hay que salirse a tiempo)
+    OJO = {
+        RADIUS = 7, SPEED = 26, HP = 4, DAMAGE = 1, MIN_ROUND = 5, WEIGHT = 16,
+        SPRITE = "images/enemies/ojo", ANIM_TIME = 0.4,
+        KEEP_DISTANCE = 130, ATTACK = "bolt", ATTACK_COOLDOWN = 4.5,
     },
     -- Tanque: lento, muy resistente y hace el doble de dano
     OSO = {
@@ -46,4 +61,6 @@ EnemyTypes.LIST = {
     EnemyTypes.MURCIELAGO,
     EnemyTypes.ARANA,
     EnemyTypes.OSO,
+    EnemyTypes.MAGO,
+    EnemyTypes.OJO,
 }
