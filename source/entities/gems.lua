@@ -10,14 +10,17 @@ Gems = {
     BOUNCE_HEIGHT = 10,    -- cuanto sube en ese salto (pixeles); es solo visual
     SPARKLE_PERIOD = 1.8,  -- cada cuantos segundos brilla cada gema
     SPARKLE_TIME = 0.24,   -- cuanto dura el brillo
+    HEART_CHANCE = 0.05,   -- probabilidad de que un enemigo normal suelte un corazon (el jefe siempre lo suelta)
+    HEART_HEAL = 1,        -- vida que cura un corazon
 }
 
 -- Dibujo de la gema: geometrica y simetrica (arte/herramientas/generar_gema.py). (El diamante negro,
 -- gem_diamante_negro.png, y otros disenos quedaron guardados en arte/gemas/.)
 local gemImage = gfx.image.new("images/gems/diamante")
+local heartImage = gfx.image.new("images/gems/corazon") -- el corazon que cura: usa el mismo pool que las gemas
 
 local function newGemObject()
-    return { active = false, x = 0, y = 0, value = 0, age = 0, sparkleOffset = 0 }
+    return { active = false, kind = "gem", x = 0, y = 0, value = 0, age = 0, sparkleOffset = 0 }
 end
 
 Gems.pool = Pool.new(Gems.POOL_SIZE, newGemObject)
@@ -48,11 +51,23 @@ function Gems.spawn(x, y)
     local g = Gems.pool:acquire() or farthestGem()
     g.x = x
     g.y = y
+    g.kind = "gem"
     g.value = Gems.VALUE
     g.age = 0 -- tiempo desde que aparecio: maneja el saltito y el brillo
     -- cada gema brilla en un momento distinto (0,618 reparte los turnos sin que se repitan pronto)
     spawnCount = spawnCount + 1
     g.sparkleOffset = (spawnCount * 0.618) % 1 * Gems.SPARKLE_PERIOD
+end
+
+-- Activa un corazon (cura al recogerlo) en (x, y); comparte pool con las gemas
+function Gems.spawnHeart(x, y)
+    local g = Gems.pool:acquire() or farthestGem()
+    g.x = x
+    g.y = y
+    g.kind = "heart"
+    g.value = Gems.HEART_HEAL
+    g.age = 0
+    g.sparkleOffset = 0
 end
 
 function Gems.reset()
@@ -68,8 +83,13 @@ function Gems.update(dt)
         local g = items[i]
         if g.active then g.age = g.age + dt end
         if g.active and Collision.circles(Player.x, Player.y, pickupRadius, g.x, g.y, Gems.HALF_SIZE) then
-            Xp.add(g.value)
-            Sound.play("gem")
+            if g.kind == "heart" then
+                Player.hp = math.min(Player.hp + g.value, Stats.maxHp())
+                Sound.play("heal")
+            else
+                Xp.add(g.value)
+                Sound.play("gem")
+            end
             Gems.pool:release(g)
         end
     end
@@ -104,9 +124,16 @@ function Gems.draw()
             if g.age < Gems.BOUNCE_TIME then
                 screenY = screenY - Gems.BOUNCE_HEIGHT * math.sin(math.pi * g.age / Gems.BOUNCE_TIME)
             end
-            gemImage:draw(screenX - w / 2, screenY - h / 2)
+            if g.kind == "heart" then
+                -- el corazon late: sube y baja un par de pixeles
+                local beat = math.floor(math.sin(g.age * 6) * 1.5 + 0.5)
+                local heartW, heartH = heartImage:getSize()
+                heartImage:draw(screenX - heartW / 2, screenY - heartH / 2 + beat)
+            else
+                gemImage:draw(screenX - w / 2, screenY - h / 2)
+            end
             local sparkle = (g.age + g.sparkleOffset) % Gems.SPARKLE_PERIOD
-            if sparkle < Gems.SPARKLE_TIME then
+            if g.kind == "gem" and sparkle < Gems.SPARKLE_TIME then
                 -- el brillo crece y se achica: 0 -> 4 -> 0 pixeles
                 local size = math.floor(4 * math.sin(math.pi * sparkle / Gems.SPARKLE_TIME) + 0.5)
                 if size > 0 then drawSparkle(screenX + 5, screenY - 5, size) end

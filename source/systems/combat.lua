@@ -5,7 +5,7 @@ Combat = {}
 -- Se llama cuando un enemigo se queda sin vida: suelta gemas donde murio y vuelve al pool.
 -- Los enemigos normales sueltan 1; el jefe suelta varias (def.GEMS), repartidas alrededor.
 local function killEnemy(e)
-    local count = e.def.GEMS or 1
+    local count = e.def.GEMS or (e.elite and Enemy.ELITE_GEMS) or 1
     for i = 1, count do
         if count == 1 then
             Gems.spawn(e.x, e.y)
@@ -14,6 +14,9 @@ local function killEnemy(e)
         end
     end
     Effects.puff(e.x, e.y)
+    -- algunos sueltan ademas un corazon (el jefe y los elite, mas seguido)
+    local heartChance = (e.elite and 3 or 1) * Gems.HEART_CHANCE
+    if e.def.BOSS or math.random() < heartChance then Gems.spawnHeart(e.x, e.y) end
     Game.kills = Game.kills + 1
     Sound.play("kill")
     Enemy.pool:release(e)

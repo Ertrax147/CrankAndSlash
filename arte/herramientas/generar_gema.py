@@ -4,6 +4,7 @@
 #   source/images/gems/diamante.png   la gema que usa el juego (corte brillante, 19x15)
 #   arte/gemas/gem_brillante.png      copia de esa misma
 #   arte/gemas/gem_simple.png         el diseno simple, guardado por si se quiere volver a usar
+#   source/images/gems/corazon.png    el corazon que cura (lo sueltan algunos enemigos)
 #
 # Las dos son gemas geometricas vistas de frente: una corona plana arriba, la cintura (la linea
 # horizontal mas ancha) y facetas que bajan hasta la punta. Solo se dibuja la mitad izquierda y se
@@ -93,8 +94,27 @@ def brilliant_gem(crown=4):
     ])
 
 
+def heart():
+    """El corazon que sueltan algunos enemigos (cura 1 de vida): negro, con un brillo blanco. 15x13 sin el borde."""
+    img = Image.new('RGBA', (15, 13), T)
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, 7, 7), fill=B)
+    d.ellipse((7, 0, 14, 7), fill=B)
+    d.polygon([(0, 4), (14, 4), (7, 12)], fill=B)
+    for p in ((2, 2), (3, 2), (2, 3)):    # brillo
+        img.putpixel(p, W)
+    padded = Image.new('RGBA', (17, 15), T)
+    padded.alpha_composite(img, (1, 1))
+    grown = padded.split()[3].filter(ImageFilter.MaxFilter(3))
+    out = Image.new('RGBA', padded.size, T)
+    out.paste(W, mask=grown)
+    out.alpha_composite(padded)
+    return out
+
+
 simple_gem().save('arte/gemas/gem_simple.png')
 brilliant = brilliant_gem()
 brilliant.save('arte/gemas/gem_brillante.png')
 brilliant.save('source/images/gems/diamante.png')
-print(f'gema del juego: {brilliant.size[0]}x{brilliant.size[1]} (source/images/gems/diamante.png)')
+heart().save('source/images/gems/corazon.png')
+print(f'gema del juego: {brilliant.size[0]}x{brilliant.size[1]} (source/images/gems/diamante.png) y corazon (corazon.png)')
