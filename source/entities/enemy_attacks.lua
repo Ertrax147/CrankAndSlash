@@ -4,7 +4,7 @@
 local gfx = playdate.graphics
 
 EnemyAttacks = {
-    SHOT_POOL = 16,
+    SHOT_POOL = 30,
     SHOT_SPEED = 85,      -- pixeles por segundo (mas lentas que la pistola del jugador, se pueden esquivar)
     SHOT_RADIUS = 4,
     SHOT_DAMAGE = 1,
@@ -39,11 +39,27 @@ function EnemyAttacks.shoot(x, y)
     Sound.play("shoot")
 end
 
+-- Lanza varias bolas a la vez desde (x, y), repartidas en abanico alrededor de la direccion al jugador
+function EnemyAttacks.fan(x, y, count, spread)
+    local dx, dy = Player.x - x, Player.y - y
+    local base = math.atan(dy, dx)
+    for i = 1, count do
+        local s = EnemyAttacks.shots:acquire()
+        if not s then return end
+        local angle = base + (i - (count + 1) / 2) * spread
+        s.x, s.y, s.dx, s.dy, s.age = x, y, math.cos(angle), math.sin(angle), 0
+    end
+    Sound.play("shoot")
+end
+
 -- Marca una zona de rayo donde esta el jugador AHORA; el rayo cae mas tarde, asi que si te mueves lo esquivas
-function EnemyAttacks.bolt()
+function EnemyAttacks.bolt(offset)
     local b = EnemyAttacks.bolts:acquire()
     if not b then return end
-    b.x, b.y, b.age, b.hit = Player.x, Player.y, 0, false
+    -- con "offset" cae desplazado al azar (los jefes lanzan un segundo rayo cerca del primero)
+    local ox = offset and math.random(-offset, offset) or 0
+    local oy = offset and math.random(-offset, offset) or 0
+    b.x, b.y, b.age, b.hit = Player.x + ox, Player.y + oy, 0, false
 end
 
 function EnemyAttacks.update(dt)

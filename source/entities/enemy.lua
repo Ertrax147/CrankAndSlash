@@ -20,18 +20,25 @@ Enemy = {
 local function newEnemyObject()
     local hitTimers = {} -- cuanto falta para que cada arma que gira pueda volver a golpearlo (ver Weapon.MAX)
     for i = 1, Weapon.MAX do hitTimers[i] = 0 end
-    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, elite = false, attackTimer = 0, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
+    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, elite = false, attackTimer = 0, attackCount = 0, charge = "walk", chargeTimer = 0, chargeDX = 0, chargeDY = 0, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
 end
 
 -- Los dos cuadros de animacion de cada tipo, cargados una sola vez: frames[tipo][1] y frames[tipo][2]
 local frames = {}
 local function loadFrames(t)
-    frames[t] = { gfx.image.new(t.SPRITE .. "_1"), gfx.image.new(t.SPRITE .. "_2") }
+    local one, two = gfx.image.new(t.SPRITE .. "_1"), gfx.image.new(t.SPRITE .. "_2")
+    if t.SCALE then
+        -- los jefes que reusan el dibujo de otro enemigo lo usan ampliado
+        one, two = one:scaledImage(t.SCALE), two:scaledImage(t.SCALE)
+    end
+    frames[t] = { one, two }
 end
 for i = 1, #EnemyTypes.LIST do
     loadFrames(EnemyTypes.LIST[i])
 end
-loadFrames(EnemyTypes.BOSS) -- el jefe no esta en LIST, pero tambien tiene sus dibujos
+for i = 1, #EnemyTypes.BOSSES do
+    loadFrames(EnemyTypes.BOSSES[i]) -- los jefes no estan en LIST, pero tambien tienen sus dibujos
+end
 
 Enemy.pool = Pool.new(Enemy.POOL_SIZE, newEnemyObject)
 
@@ -66,6 +73,9 @@ local function activate(e, def)
     e.prevHp = e.hp
     e.flash = 0
     e.elite = false
+    e.attackCount = 0
+    e.charge = "walk" -- estado de la embestida: walk, windup, dash o rest
+    e.chargeTimer = 0
     e.attackTimer = (def.ATTACK_COOLDOWN or 0) * (0.5 + math.random()) -- el primer ataque tarda un poco, distinto en cada uno
     e.animTimer = math.random() * def.ANIM_TIME * 2 -- empieza en un punto al azar, asi no aletean todos igual
 end
@@ -142,7 +152,10 @@ end
 
 -- Hace aparecer al jefe (se llama al empezar una ronda de jefe)
 function Enemy.spawnBoss()
-    spawnOfType(EnemyTypes.BOSS)
+    -- cada jefe (cada Difficulty.BOSS_EVERY rondas) es distinto: se turnan en el orden de EnemyTypes.BOSSES
+    local number = math.floor(Difficulty.level() / Difficulty.BOSS_EVERY)
+    local index = (math.max(number, 1) - 1) % #EnemyTypes.BOSSES + 1
+    spawnOfType(EnemyTypes.BOSSES[index])
 end
 
 function Enemy.reset()
@@ -216,6 +229,31 @@ function Enemy.update(dt)
                     dirX, dirY = dirX - dirY * sway, dirY + dirX * sway
                 end
                 local speed = e.def.SPEED * (e.elite and Enemy.ELITE_SPEED_MULT or 1)
+                local c = e.def.CHARGE
+                if c then
+                    -- embestida: caminar -> frenar y marcar la direccion (windup) -> lanzarse (dash) -> descansar (rest)
+                    if e.charge == "walk" then
+                        local screenX, screenY = Camera.toScreen(e.x, e.y)
+                        local visible = screenX > 0 and screenX < Config.SCREEN_W and screenY > 0 and screenY < Config.SCREEN_H
+                        if dist < c.TRIGGER and visible then
+                            e.charge, e.chargeTimer = "windup", c.WINDUP
+                        end
+                    elseif e.charge == "windup" then
+                        speed = 0
+                        e.chargeDX, e.chargeDY = dirX, dirY -- sigue al jugador hasta el ultimo momento
+                        e.chargeTimer = e.chargeTimer - dt
+                        if e.chargeTimer <= 0 then e.charge, e.chargeTimer = "dash", c.DASH_TIME end
+                    elseif e.charge == "dash" then
+                        speed = c.DASH_SPEED
+                        dirX, dirY = e.chargeDX, e.chargeDY
+                        e.chargeTimer = e.chargeTimer - dt
+                        if e.chargeTimer <= 0 then e.charge, e.chargeTimer = "rest", c.REST end
+                    else
+                        speed = 0
+                        e.chargeTimer = e.chargeTimer - dt
+                        if e.chargeTimer <= 0 then e.charge = "walk" end
+                    end
+                end
                 e.x = e.x + dirX * speed * dt
                 e.y = e.y + dirY * speed * dt
             end
@@ -226,7 +264,15 @@ function Enemy.update(dt)
                     local screenX, screenY = Camera.toScreen(e.x, e.y)
                     if screenX > 0 and screenX < Config.SCREEN_W and screenY > 0 and screenY < Config.SCREEN_H then
                         e.attackTimer = e.def.ATTACK_COOLDOWN
-                        if e.def.ATTACK == "shoot" then EnemyAttacks.shoot(e.x, e.y) else EnemyAttacks.bolt() end
+                        e.attackCount = e.attackCount + 1
+                        local kind = e.def.ATTACK
+                        if kind == "mixed" then kind = (e.attackCount % 2 == 1) and "fan" or "bolt" end
+                        if kind == "shoot" then EnemyAttacks.shoot(e.x, e.y)
+                        elseif kind == "fan" then EnemyAttacks.fan(e.x, e.y, e.def.FAN_COUNT, e.def.FAN_SPREAD)
+                        else
+                            EnemyAttacks.bolt()
+                            if e.def.BOSS then EnemyAttacks.bolt(60) end -- los jefes sueltan un segundo rayo cerca
+                        end
                     end
                 end
             end
@@ -265,6 +311,18 @@ local function drawEnemy(e)
         gfx.setLineWidth(2)
         gfx.drawCircleAtPoint(screenX, screenY, ring)
         gfx.setLineWidth(1)
+    end
+    if e.charge == "windup" then
+        -- aviso de embestida: linea de puntos hacia donde se va a lanzar (parpadea) y un signo de exclamacion
+        local c = e.def.CHARGE
+        local length = c.DASH_SPEED * c.DASH_TIME
+        gfx.setColor(gfx.kColorBlack)
+        if math.floor(e.chargeTimer * 10) % 2 == 0 then
+            for d = 20, length, 12 do
+                gfx.fillCircleAtPoint(screenX + e.chargeDX * d, screenY + e.chargeDY * d, 2)
+            end
+        end
+        gfx.drawText("!", screenX - 2, screenY - h / 2 - 16)
     end
     if e.def.BOSS then
         -- barra de vida del jefe, encima de su dibujo: se vacia a medida que le pegas
