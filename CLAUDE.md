@@ -40,51 +40,34 @@ Reglas para ti (Claude Code):
 
 ---
 
-## Estado actual del juego (implementado y probado en el simulador, mergeado a `develop`)
+## Estado actual del juego (implementado, mergeado a `develop` salvo lo indicado en "Rama en curso")
 
 ### Qué hace el juego hoy
-- **Mundo infinito con cámara:** el personaje (círculo relleno) se mueve con la cruceta y siempre se dibuja en el centro de la pantalla; el mundo se desplaza debajo de él. No hay bordes. El fondo es una grilla de puntos que permite notar el movimiento.
-- **Arma cuerpo a cuerpo:** gira **sola** alrededor del personaje. Solo el círculo del extremo hace daño; la línea que lo une al personaje es solo visual.
-- **Energía de la manivela:** girar la manivela (en cualquier sentido) carga una barra de energía. La energía baja sola con el tiempo. Cuanto más energía, más rápido gira el arma y más rápido dispara la pistola. Sin energía el arma sigue girando a velocidad base (nunca se detiene). La manivela **no apunta**: solo carga energía.
-- **Pistola (arma a distancia):** se desbloquea al comenzar la **ronda 2**. Dispara sola al enemigo más cercano. Los proyectiles (círculos chicos) viajan en línea recta, hacen daño y desaparecen al golpear o al salir de la pantalla.
-- **Rondas:** cada ronda dura 30 s. Se muestran la ronda y el tiempo restante arriba. Al terminar una ronda desaparecen los enemigos vivos y aparece el aviso "Ronda N" por 1,5 s. Las rondas siguen hasta que el jugador muere.
-- **Enemigos** (dibujos animados de 2 cuadros): aparecen justo afuera del borde visible de la pantalla, cada 1 s, y persiguen al jugador. Hay 4 tipos y salen más variados a medida que avanzan las rondas: **fantasma** (normal, desde la ronda 1), **murciélago** (rápido y frágil, desde la 2), **araña** (rápida, en zigzag, desde la 3) y **oso** (tanque lento y resistente, hace 2 de daño, desde la 4).
-- El arma les quita vida al tocarlos; después de un golpe, ese enemigo no puede recibir otro del arma por 0,4 s.
-- Si un enemigo toca al jugador, este pierde 1 de vida y queda 1 s invulnerable (parpadea).
-- Si la vida llega a 0 aparece "GAME OVER"; con el botón A se reinicia (vuelve a la ronda 1, sin pistola).
-- Pantalla: vida (arriba a la izquierda), ronda (arriba al centro), tiempo (arriba a la derecha) y barra de energía (abajo a la izquierda).
+- **Flujo de pantallas** (máquina de estados, `systems/state.lua`): título → elegir personaje → partida → pantalla final (victoria o derrota). Desde el título, B abre "Cómo jugar" y, con `Config.DEBUG_MENU`, Arriba abre la pantalla de pruebas. El menú de Playdate (botón Menú) tiene "Titulo" y "Sonido".
+- **Mundo infinito con cámara:** el personaje se dibuja siempre en el centro y el mundo se desplaza. El suelo es pasto con caminos, farolas y árboles (tileset de chuckiecatt).
+- **7 personajes** (`data/characters.lua`), cada uno con vida, velocidad, arma inicial y extras propios (el Guerrero empieza con mandoble, el Científico con rayo, el Profesor con látigo, etc.).
+- **Armas:** hasta 4 armas que giran solas a la vez (espada larga, maza, mandoble; cada enemigo lleva un temporizador de golpe por arma), la **pistola** (dispara al enemigo más cercano), el **látigo** y el **rayo**. Se consiguen y suben de nivel como mejoras al subir de nivel.
+- **Energía de la manivela:** girar la manivela carga la barra; con más energía las armas van más rápido. Con la barra llena, **B hace la descarga**: vacía la energía y golpea y empuja a los enemigos cercanos.
+- **Rondas:** 30 s cada una; se gana al terminar la ronda 10 (`Config.WIN_ROUND`) y se puede seguir en modo infinito. Se guarda el mejor récord (`systems/save.lua`).
+- **Enemigos** (dibujos animados de 2 cuadros): fantasma, murciélago (rápido), araña (zigzag), oso (tanque), **toro** (se frena, marca la dirección y embiste en línea recta), **mago** (dispara bolas lentas a distancia) y **ojo** (marca una zona y le cae un rayo, hay que salirse). Además hay **élites** (anillo, triple vida, 3 gemas) y **hordas** de murciélagos cada 40 s.
+- **Jefes** cada 5 rondas, y son distintos: murciélago gigante que se lanza en picada (ronda 5), archimago con abanicos de bolas y rayos (ronda 10) y toro rey (ronda 15, modo infinito). Aparece el aviso con su nombre y una barra de vida encima.
+- **Gemas y corazones:** los enemigos sueltan gemas de XP (suben de nivel y abren el menú de mejoras) y a veces corazones que curan 1 de vida.
+- **Mejoras** (`data/upgrades.lua`): Vitalidad, Fuerza, Rapidez, Carga, Alcance, Imán, Puntería, armas nuevas, "Acero", niveles de pistola/látigo/rayo, **Escudo** (bloquea un golpe y se recarga) y **Regeneración** (cura 1 de vida cada cierto tiempo).
+- **Sonido** con el sintetizador de Playdate (`systems/sound.lua`) y efectos de golpe opcionales (`systems/effects.lua`).
+- HUD: vida (actual/máxima) y bajas arriba a la izquierda, ronda y tiempo arriba, barra de energía y de XP abajo; parpadea "B: DESCARGA!" cuando se puede usar.
 
-### Provisorio (se reemplazará)
-- La aparición de enemigos cada 1 s (`Config.SPAWN_INTERVAL`) es fija; debería depender de la ronda (dificultad creciente).
-- El reinicio con A en `main.lua` es una versión mínima; falta una máquina de estados real.
-
-### Valores actuales (ajustables, están al inicio de cada archivo)
+### Valores clave (ajustables, están al inicio de cada archivo)
 | Módulo | Valores |
 |---|---|
-| Player | radio 8, velocidad 90 px/s, vida 5, invulnerabilidad 1 s |
-| Weapon (ver `weapon_types.lua`) | Espada larga (inicial): órbita 30 px, 3 círculos de daño de radio 5, daño 1, 100°/s (base) a 450°/s (energía llena), espera por enemigo 0,5 s. Maza: 1 círculo de radio 6, 120 a 540°/s, 0,4 s. Mandoble: 4 círculos de radio 6, daño 2, 70 a 300°/s, 0,7 s (maza y mandoble definidos pero sin usar) |
-| Ranged | cooldown de disparo 1,0 s (sin energía) a 0,2 s (energía llena), se desbloquea en la ronda 2 |
-| Projectile | radio 3, velocidad 220 px/s, daño 1, pool de 20 |
+| Player | radio 8, velocidad 90 px/s, vida 5, invulnerabilidad 1 s (cambian por personaje) |
 | Energy | máximo 100, +0,12 por grado girado, −12 por segundo |
-| Enemy (ver `enemy_types.lua`) | pool de 40. Fantasma: radio 7, 40 px/s, vida 3, daño 1. Murciélago: radio 6, 70 px/s, vida 2, desde ronda 2. Araña: radio 6, 55 px/s, vida 2, zigzag, desde ronda 3. Oso: radio 11, 22 px/s, vida 10, daño 2, desde ronda 4 |
-| Round | duración 30 s, aviso de 1,5 s |
-| Map | puntos cada 40 px (coordenadas de mundo), radio 1 |
-| Combat | el daño por contacto y el tamaño de cada enemigo vienen de su tipo (`enemy_types.lua`) |
-| Config | pantalla 400x240, dt = 1/30 (30 fps) |
+| Round / Config | ronda de 30 s, victoria en la ronda 10, pantalla 400x240 a 30 fps |
+| Difficulty | el intervalo entre enemigos baja 0,07 s por ronda (mínimo 0,3 s), la vida sube 12% por ronda, jefe cada 5 rondas |
+| Enemy | pool de 70; élite desde la ronda 2 (hasta 30% de probabilidad); horda cada 40 s desde la ronda 2 |
+| EnemyAttacks | bolas de 85 px/s (1 de daño); rayo con 1 s de aviso (2 de daño) |
+| Discharge | radio 100, daño 6, empuje 40 px, requiere energía ≥ 95% |
 
 ---
-
-## Novedades de la rama `feature/rf-22-avance-grande`
-
-- **Maquina de estados** (`systems/state.lua`): estados `title`, `select`, `test_menu`, `game`, `end`, registrados en `main.lua`. `systems/game.lua` es la partida (`Game.start/update/draw/finish/continue`); `main.lua` ya solo conecta y llama a `State`.
-- **Pantallas** (`ui/`): `title` (titulo, credito de chuckiecatt, mejor record), `character_select` (7 personajes con vida, velocidad y arma propias, ver `data/characters.lua`), `end_screen` (resumen; victoria al terminar la ronda `Config.WIN_ROUND` = 10, con opcion de seguir en modo infinito).
-- **Guardado** (`systems/save.lua`): mejor ronda, bajas, nivel y victorias con `playdate.datastore`.
-- **Descarga de manivela** (`systems/discharge.lua`): con la energia llena, B vacia la energia y golpea y empuja a los enemigos cercanos.
-- **Sonido** (`systems/sound.lua`): sintetizador con 3 voces y una cola de notas; `Sound.play("nombre")`.
-- **Armas**: hasta `Weapon.MAX` = 4 armas que giran a la vez (cada enemigo lleva un temporizador de golpe por arma, `e.hitTimers`); mejoras para conseguir espada, maza y mandoble, "Acero", y niveles de pistola, latigo y rayo ("Pistola +", "Latigo +", "Rayo +").
-- **Enemigos**: elites (anillo, triple vida, 3 gemas), hordas de murcielagos cada 40 s (`Enemy.spawnHorde`) y corazones que curan 1 de vida (comparten pool con las gemas, `Gems.spawnHeart`).
-- **Menu del sistema** de Playdate: "Titulo" y "Sonido".
-- La prueba `herramientas/prueba_sin_simulador.py` ahora recorre las pantallas (titulo, elegir personaje, pruebas, partida, fin).
 
 ## Arquitectura
 
@@ -93,18 +76,18 @@ Todo el código está en `source/`, organizado en carpetas por responsabilidad. 
 **Carpetas de `source/`:**
 - `core/`: lo básico que usa todo el juego y no depende de nada del juego: `config`, `pool`, `collision`.
 - `world/`: el mundo y la cámara: `camera`, `map`.
-- `data/`: tablas con valores, sin lógica: `enemy_types`, `weapon_types`, `upgrades`. Para agregar un enemigo, arma o mejora se toca solo esta carpeta (más su dibujo en `images/`).
-- `entities/`: lo que existe y se mueve en el juego: `player`, `enemy`, `weapon`, `projectile`, `gems`.
-- `systems/`: las reglas del juego: `combat`, `difficulty`, `round`, `xp`, `stats`, `energy`, `ranged`, `spawner`.
-- `ui/`: lo que se dibuja encima del juego y no es parte del mundo: `hud` (vida, ronda, tiempo, energía, XP), `notices` (avisos de texto), `level_menu` (el menú de subida de nivel, con su propio estado) y `debug` (dibujo de hitbox).
+- `data/`: tablas con valores, sin lógica: `enemy_types`, `weapon_types`, `upgrades`, `characters`. Para agregar un enemigo, arma o mejora se toca solo esta carpeta (más su dibujo en `images/`).
+- `entities/`: lo que existe y se mueve en el juego: `player`, `enemy`, `enemy_attacks` (bolas y rayos de los enemigos), `weapon`, `projectile`, `gems` (también los corazones).
+- `systems/`: las reglas del juego: `state` (máquina de estados), `game` (la partida), `save`, `combat`, `difficulty`, `round`, `xp`, `stats`, `energy`, `discharge`, `ranged`, `whip`, `lightning`, `effects`, `sound`, `spawner`.
+- `ui/`: pantallas y lo que se dibuja encima del juego: `title`, `how_to_play`, `character_select`, `end_screen`, `test_menu` (pruebas), `hud`, `notices` (avisos de texto), `level_menu` (menú de subida de nivel) y `debug` (dibujo de hitbox).
 - `images/`: solo los dibujos que usa el juego, en subcarpetas: `map/` (pasto, camino, árboles, farola), `enemies/` (cada enemigo con sus cuadros `_1` y `_2`), `weapons/` y `gems/`. Todo lo que no se usa va en `arte/` (fuera de `source/`): `arte/enemigos`, `arte/armas`, `arte/gemas`, `arte/arboles` y `arte/originales` (los tilesets de chuckiecatt).
-- `main.lua` (en la raíz de `source/`) solo conecta todo: los `import`, `resetGame()` y el bucle `playdate.update()` que llama a cada sistema en orden (unas 100 líneas). **Pendiente:** la máquina de estados (menú de inicio, juego, game over) que pide el GDD; hoy el estado es la variable `gameOver` y `LevelMenu.isOpen()`.
+- `main.lua` (en la raíz de `source/`) solo conecta todo: los `import`, el registro de los estados, el menú de Playdate y `playdate.update()`, que llama a `State.update` y `State.draw`. La partida en sí vive en `systems/game.lua`.
 
 La tabla de abajo nombra los archivos sin carpeta.
 
 | Archivo | Responsabilidad |
 |---|---|
-| `main.lua` | Carga todo, define `playdate.update()` (se llama ~30 veces por segundo), el HUD, el spawner provisorio, el aviso de ronda y el game over |
+| `main.lua` | Carga todo, registra los estados y define `playdate.update()` (se llama ~30 veces por segundo) |
 | `config.lua` | Constantes generales (tamaño de pantalla, dt, intervalo de aparición) |
 | `pool.lua` | Object Pool genérico: `Pool.new(size, factory)`, `acquire()`, `release(obj)`, `releaseAll()`. Los objetos se crean una vez y se reutilizan con el campo `active` |
 | `collision.lua` | `Collision.circles(...)` (círculo contra círculo, comparando distancias al cuadrado) y `Collision.aabb(...)` (rectángulos; aún sin usar) |
@@ -129,10 +112,19 @@ La tabla de abajo nombra los archivos sin carpeta.
 | `notices.lua` | Avisos de texto temporales en el centro ("Ronda 5 - JEFE!", la mejora elegida) |
 | `level_menu.lua` | Menú de subida de nivel: estado propio, pausa el juego, elige con arriba/abajo y A |
 | `debug.lua` | `DebugDraw.hitboxes()`: dibuja los círculos de colisión si `Config.DEBUG_HITBOXES` es true |
+| `state.lua` | Máquina de estados: `State.register(nombre, modulo)`, `State.change(nombre)`, `State.update(dt)`, `State.draw()` |
+| `game.lua` | La partida: `Game.start()` reinicia todo, `Game.update(dt)` llama a cada sistema en orden, `Game.finish(resultado)` pasa a la pantalla final |
+| `save.lua` | Mejor ronda, bajas, nivel y victorias guardados con `playdate.datastore` |
+| `characters.lua` | Los 7 personajes: dibujo, vida, velocidad, arma inicial y extras |
+| `discharge.lua` | Descarga de manivela (B con la energía llena): golpea y empuja a los enemigos cercanos |
+| `whip.lua`, `lightning.lua` | El látigo y el rayo (armas automáticas con niveles) |
+| `effects.lua`, `sound.lua` | Efectos de golpe (destello, temblor, humo) y sonido con el sintetizador |
+| `enemy_attacks.lua` | Bolas, abanicos y rayos de los enemigos a distancia y de los jefes (pools) |
+| `title.lua`, `how_to_play.lua`, `character_select.lua`, `end_screen.lua`, `test_menu.lua` | Las pantallas del juego (cada una es un estado) |
 
 **Idea clave de la cámara:** toda la lógica (movimiento, colisiones, daño) trabaja en **coordenadas de mundo**; solo el dibujo convierte a pantalla con `Camera.toScreen`. Por eso `collision.lua` y `combat.lua` no dependen de la cámara. Cualquier cosa que necesite saber "si está dentro de la pantalla" (como borrar proyectiles) debe convertir con la cámara, no comparar contra `Config.SCREEN_W/H` directo.
 
-**Orden de actualización por frame** (importa, no lo cambies sin avisar): `Energy.update` → `Round.update` (si empieza ronda nueva: `Enemy.reset` y aviso) → `Player.update` → `Camera.update` → `Weapon.update` → `Ranged.update` → spawner → `Enemy.update` → `Projectile.update` → `Combat.update`. Dibujo: `Map` → `Enemy` → `Weapon` → `Projectile` → `Player` → HUD → aviso de ronda / game over.
+**Orden de actualización por frame** (`Game.update`, importa, no lo cambies sin avisar): menú de nivel (pausa) → `Energy` → `Round` (si empieza ronda nueva: `Spawner.newRound`, aviso, y victoria si toca) → `Notices` → `Player` → `Camera` → `Weapon` → `Ranged` → `Whip` → `Lightning` → `Discharge` → `Spawner` → `Enemy` → `Projectile` → `EnemyAttacks` → `Combat` → `Gems` → `Effects` → subida de nivel y muerte. Dibujo (`Game.draw`): `Map` → `Gems` → `Enemy` → armas → `Projectile` → `EnemyAttacks` → `Effects` → `Player` → HUD → avisos.
 
 **Orden de `import` en `main.lua`:** primero `core/config`, `core/pool` y `core/collision`; las tablas de `data/` antes de los módulos que las usan al cargarse (`weapon_types` antes de `weapon`, `enemy_types` antes de `enemy`); `pool` antes de `enemy`, `projectile` y `gems` (crean su pool al cargarse). El orden exacto está en `main.lua`.
 
@@ -223,6 +215,13 @@ Pasto ralo, caminos de grava que serpentean, farolas al borde de los caminos, ar
 - [x] `Config.DEBUG_HITBOXES`: poner en `true` dibuja los círculos de colisión, para revisar que los golpes coinciden con lo que se ve.
 - [x] Armas con dibujo propio: el arma inicial es una espada larga (sin cadena, zona de daño en 3 círculos a lo largo de la hoja); maza con cadena y mandoble listos pero sin usar. Ver "Arte y créditos".
 - [ ] Pendiente: dibujo del personaje (hoy es un círculo negro), retocar el oso, balance del jefe y de las armas.
+
+### RF-15 a RF-23 — resumen (todo en `develop`, salvo RF-23)
+- RF-15/16: pistola visible con 32 ángulos y balas con estela, enemigos y gemas redibujados.
+- RF-17/18/19: látigo, rayo y menú de nivel con iconos.
+- RF-20/21: suelo con tiles, látigo trenzado y efectos de golpe, ajustes del látigo y la araña.
+- RF-22: máquina de estados con título, personajes, final con récord, descarga de manivela, sonido, varias armas a la vez, élites, hordas, corazones, mago, ojo, escudo y regeneración.
+- RF-23 (rama `feature/rf-23-pulido-final`): toro que embiste, tres jefes distintos, pantalla "Cómo jugar", tarjeta e icono del juego y versión 1.0.
 
 ### Hoja de ruta (la práctica termina el 20 de diciembre; reunión con el profesor cada 2 semanas)
 Cada iteración = una rama y un PR, con commits atómicos por paso. El profesor pidió elegir bien qué funcionalidad mostrar en cada reunión.
