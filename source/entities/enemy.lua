@@ -5,10 +5,10 @@ local gfx = playdate.graphics
 Enemy = {
     POOL_SIZE = 70, -- mas que antes: en las rondas altas aparecen muchos mas enemigos a la vez
     -- Elites: de vez en cuando un enemigo normal sale mas fuerte, con un anillo alrededor
-    ELITE_MIN_LEVEL = 2,     -- desde que ronda pueden aparecer
-    ELITE_CHANCE_STEP = 0.04, -- cuanto sube su probabilidad en cada ronda
-    ELITE_MAX_CHANCE = 0.3,  -- y hasta donde llega
-    ELITE_HP_MULT = 3,       -- tienen el triple de vida
+    ELITE_MIN_LEVEL = 3,     -- desde que ronda pueden aparecer
+    ELITE_CHANCE_STEP = 0.012, -- cuanto sube su probabilidad en cada ronda
+    ELITE_MAX_CHANCE = 0.1,  -- y hasta donde llega (uno de cada 10 como mucho)
+    ELITE_HP_MULT = 7,       -- tienen siete veces la vida (aguantan bastante mas que uno normal)
     ELITE_SPEED_MULT = 1.15, -- y son un poco mas rapidos
     ELITE_GEMS = 3,          -- sueltan 3 gemas en vez de 1
     -- Hordas: de golpe aparecen muchos enemigos juntos, en fila, desde un lado de la pantalla
