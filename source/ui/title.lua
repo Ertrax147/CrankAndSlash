@@ -88,10 +88,5 @@ function Title.draw()
         gfx.setColor(gfx.kColorBlack)
         centered(prompt, 206)
     end
-    if Config.DEBUG_MENU then
-        gfx.setColor(gfx.kColorWhite)
-        gfx.fillRect(0, 226, Config.SCREEN_W, 14)
-        gfx.setColor(gfx.kColorBlack)
-        gfx.drawText("Arriba: pruebas", 280, 225)
-    end
+    -- el acceso a las pruebas (Arriba, con Config.DEBUG_MENU) sigue funcionando pero ya no se avisa en pantalla
 end
