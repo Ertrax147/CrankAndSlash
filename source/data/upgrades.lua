@@ -85,23 +85,9 @@ Upgrades.LIST = {
     {
         name = "Espada larga",
         icon = "images/icons/espada",
-        text = "Arma nueva: gira al otro lado",
+        text = "Arma nueva: gira al lado contrario",
         apply = function() Weapon.add("ESPADA_LARGA") end,
         available = function() return Weapon.canAdd("ESPADA_LARGA") end, -- solo si no la tienes
-    },
-    {
-        name = "Maza",
-        icon = "images/icons/maza",
-        text = "Arma nueva: gira al otro lado",
-        apply = function() Weapon.add("MAZA") end,
-        available = function() return Weapon.canAdd("MAZA") end,
-    },
-    {
-        name = "Mandoble",
-        icon = "images/icons/mandoble",
-        text = "Arma nueva: lenta, pero pega doble",
-        apply = function() Weapon.add("MANDOBLE") end,
-        available = function() return Weapon.canAdd("MANDOBLE") end,
     },
     {
         name = "Acero",
