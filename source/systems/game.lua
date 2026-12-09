@@ -97,7 +97,7 @@ function Game.update(dt)
         Spawner.newRound()
         local roundText = "Ronda " .. Round.number
         if Difficulty.isBossRound() then
-            roundText = roundText .. " - JEFE!"
+            roundText = roundText .. " - JEFE: " .. Enemy.bossDef().NAME
             Sound.play("boss")
         end
         Notices.show("round", roundText)

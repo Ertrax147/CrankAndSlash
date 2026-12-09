@@ -150,12 +150,17 @@ function Enemy.spawnHorde()
     end
 end
 
--- Hace aparecer al jefe (se llama al empezar una ronda de jefe)
-function Enemy.spawnBoss()
+-- Tipo de jefe que toca en el nivel actual
+function Enemy.bossDef()
     -- cada jefe (cada Difficulty.BOSS_EVERY rondas) es distinto: se turnan en el orden de EnemyTypes.BOSSES
     local number = math.floor(Difficulty.level() / Difficulty.BOSS_EVERY)
     local index = (math.max(number, 1) - 1) % #EnemyTypes.BOSSES + 1
-    spawnOfType(EnemyTypes.BOSSES[index])
+    return EnemyTypes.BOSSES[index]
+end
+
+-- Hace aparecer al jefe (se llama al empezar una ronda de jefe)
+function Enemy.spawnBoss()
+    spawnOfType(Enemy.bossDef())
 end
 
 function Enemy.reset()
