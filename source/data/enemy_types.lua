@@ -16,6 +16,7 @@
 --     FAN_SPREAD) y "mixed" (alterna abanico y zona de rayo). Con las rondas atacan mas seguido (ver Difficulty).
 --   CHARGE (opcional): el enemigo corre hacia el jugador y, al estar a TRIGGER pixeles, se frena (WINDUP segundos,
 --     marca la direccion), se lanza en linea recta (DASH_SPEED durante DASH_TIME) y descansa REST segundos.
+--   NO_ELITE (opcional): true si nunca puede salir como elite (los muy rapidos)
 --   SCALE (opcional): agranda el dibujo (los jefes usan los dibujos de otros enemigos, ampliados).
 EnemyTypes = {
     FANTASMA = {
@@ -26,6 +27,7 @@ EnemyTypes = {
     MURCIELAGO = {
         RADIUS = 6, SPEED = 70, HP = 2, DAMAGE = 1, MIN_ROUND = 2, WEIGHT = 50,
         SPRITE = "images/enemies/murcielago", ANIM_TIME = 0.12,
+        NO_ELITE = true, -- muy rapido: como elite se pegaria al jugador y seria imposible de matar
     },
     -- Rapida y erratica: avanza en zigzag
     ARANA = {
@@ -35,15 +37,21 @@ EnemyTypes = {
     },
     -- Mago: se mantiene a distancia y lanza bolas lentas hacia el jugador
     MAGO = {
-        RADIUS = 7, SPEED = 32, HP = 3, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
+        RADIUS = 7, SPEED = 32, HP = 6, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
         SPRITE = "images/enemies/mago", ANIM_TIME = 0.35,
         KEEP_DISTANCE = 110, ATTACK = "shoot", ATTACK_COOLDOWN = 2.4, -- en rondas altas dispara varias bolas y mas seguido
     },
     -- Ojo: flota a distancia, apunta una linea hacia el jugador y, tras un aviso, dispara un rayo por ella (hay que salirse)
     OJO = {
-        RADIUS = 7, SPEED = 26, HP = 4, DAMAGE = 1, MIN_ROUND = 5, WEIGHT = 16,
+        RADIUS = 7, SPEED = 26, HP = 10, DAMAGE = 1, MIN_ROUND = 5, WEIGHT = 16,
         SPRITE = "images/enemies/ojo", ANIM_TIME = 0.4,
         KEEP_DISTANCE = 130, ATTACK = "beam", ATTACK_COOLDOWN = 4.5,
+    },
+    -- Toro: corre, se frena un momento marcando la direccion y se lanza en linea recta (esquivalo de lado)
+    TORO = {
+        RADIUS = 11, SPEED = 35, HP = 9, DAMAGE = 2, MIN_ROUND = 4, WEIGHT = 14,
+        SPRITE = "images/enemies/toro", ANIM_TIME = 0.3,
+        CHARGE = { TRIGGER = 140, WINDUP = 0.8, DASH_TIME = 0.7, DASH_SPEED = 190, REST = 1.0 },
     },
     -- Tanque: lento, muy resistente y hace el doble de dano
     OSO = {
@@ -79,6 +87,7 @@ EnemyTypes.LIST = {
     EnemyTypes.MURCIELAGO,
     EnemyTypes.ARANA,
     EnemyTypes.OSO,
+    EnemyTypes.TORO,
     EnemyTypes.MAGO,
     EnemyTypes.OJO,
 }

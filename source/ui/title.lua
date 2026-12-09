@@ -4,7 +4,7 @@ local gfx = playdate.graphics
 
 Title = {}
 
-local TITLE_SCALE = 3      -- el nombre del juego se dibuja a este multiplo del tamano del texto
+local TITLE_SCALE = 2      -- el nombre del juego se dibuja a este multiplo del tamano del texto (con 3 no cabe en el cuadro)
 local HERO_SCALE = 3       -- y el personaje tambien
 local SCROLL_SPEED = 28    -- pixeles por segundo que se mueve el mapa de fondo
 local STEP_TIME = 0.28     -- cada cuanto el personaje cambia de cuadro al caminar
@@ -88,9 +88,5 @@ function Title.draw()
         gfx.setColor(gfx.kColorBlack)
         centered(prompt, 206)
     end
-    gfx.setColor(gfx.kColorWhite)
-    gfx.fillRect(0, 226, Config.SCREEN_W, 14)
-    gfx.setColor(gfx.kColorBlack)
-    gfx.drawText("Suelo: tileset de chuckiecatt (itch.io)", 6, 225)
-    if Config.DEBUG_MENU then gfx.drawText("Arriba: pruebas", 280, 225) end
+    -- el acceso a las pruebas (Arriba, con Config.DEBUG_MENU) sigue funcionando pero ya no se avisa en pantalla
 end

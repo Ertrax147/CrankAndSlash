@@ -41,6 +41,8 @@ end
 local function newWeapon(typeName, startAngle, id)
     local def = WeaponTypes[typeName]
     local w = { type = typeName, def = def, id = id or 1, angle = startAngle or 0, x = 0, y = 0, hits = {} }
+    -- las armas con id par giran al reves de la primera: asi se cruzan y se ven distintas
+    w.dir = (w.id % 2 == 0) and -1 or 1
     for k = 1, #def.HITBOXES do
         w.hits[k] = { x = 0, y = 0, r = def.HITBOXES[k].radius }
     end
@@ -83,7 +85,7 @@ function Weapon.update(dt)
         local w = Weapon.list[i]
         local def = w.def
         local speed = def.BASE_SPEED + (def.MAX_SPEED - def.BASE_SPEED) * Energy.ratio()
-        w.angle = (w.angle + speed * dt) % 360
+        w.angle = (w.angle + speed * dt * w.dir) % 360
         place(w)
     end
 end

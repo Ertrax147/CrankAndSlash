@@ -2,6 +2,7 @@
 -- Los valores base siguen en cada modulo (Player.MAX_HP, Player.SPEED, etc.); aqui solo estan
 -- los modificadores, y cada modulo los aplica al usar su valor base.
 Stats = {}
+Stats.testHp = 0 -- vida maxima fija para pruebas (0 = normal)
 
 function Stats.reset()
     Stats.hpBonus = 0       -- vida maxima extra (se suma a Player.MAX_HP)
@@ -26,5 +27,6 @@ end
 
 -- Vida maxima actual del jugador
 function Stats.maxHp()
+    if Stats.testHp > 0 then return Stats.testHp end -- solo la pantalla de pruebas lo usa
     return Player.MAX_HP + Stats.hpBonus
 end

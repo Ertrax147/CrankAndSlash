@@ -40,17 +40,17 @@ Reglas para ti (Claude Code):
 
 ---
 
-## Estado actual del juego (implementado, mergeado a `develop` salvo lo indicado en "Rama en curso")
+## Estado actual del juego (todo implementado y mergeado a `develop`)
 
 ### Qué hace el juego hoy
 - **Flujo de pantallas** (máquina de estados, `systems/state.lua`): título → elegir personaje → partida → pantalla final (victoria o derrota). Desde el título, B abre "Cómo jugar" y, con `Config.DEBUG_MENU`, Arriba abre la pantalla de pruebas. El menú de Playdate (botón Menú) tiene "Titulo" y "Sonido".
 - **Mundo infinito con cámara:** el personaje se dibuja siempre en el centro y el mundo se desplaza. El suelo es pasto con caminos, farolas y árboles (tileset de chuckiecatt).
-- **7 personajes** (`data/characters.lua`), cada uno con vida, velocidad, arma inicial y extras propios (el Guerrero empieza con mandoble, el Científico con rayo, el Profesor con látigo, etc.).
-- **Armas:** hasta 4 armas que giran solas a la vez (espada larga, maza, mandoble; cada enemigo lleva un temporizador de golpe por arma), la **pistola** (dispara al enemigo más cercano), el **látigo** y el **rayo**. Se consiguen y suben de nivel como mejoras al subir de nivel.
-- **Energía de la manivela:** girar la manivela carga la barra; con más energía las armas van más rápido. Con la barra llena, **B hace la descarga**: vacía la energía y golpea y empuja a los enemigos cercanos.
+- **4 personajes elegibles** (`data/characters.lua`; hay 3 diseños más guardados que solo se ven en la pantalla de pruebas), cada uno con vida, velocidad y UNA sola arma inicial: el Científico con la espada larga y el rayo, el Profesor con el látigo (más vida, algo más lento), la Armadura con la maza (mucha vida, lento) y el Guerrero con el mandoble (más daño). El resto de las armas se consigue subiendo de nivel.
+- **Armas:** hasta 3 armas que giran solas a la vez (espada larga, maza, mandoble; cada enemigo lleva un temporizador de golpe por arma), la **pistola** (dispara al enemigo más cercano), el **látigo** y el **rayo**. Se consiguen y suben de nivel como mejoras al subir de nivel.
+- **Energía de la manivela:** girar la manivela carga la barra; con más energía las armas van más rápido. La mejora **Descarga** (no se tiene al empezar) permite, con la barra llena, usar **B**: vacía la energía y golpea y empuja a los enemigos cercanos, y luego espera 12 s para poder usarse otra vez.
 - **Rondas:** 30 s cada una; se gana al terminar la ronda 10 (`Config.WIN_ROUND`) y se puede seguir en modo infinito. Se guarda el mejor récord (`systems/save.lua`).
-- **Enemigos** (dibujos animados de 2 cuadros): fantasma, murciélago (rápido), araña (zigzag), oso (tanque), **toro** (se frena, marca la dirección y embiste en línea recta), **mago** (dispara bolas lentas a distancia) y **ojo** (marca una zona y le cae un rayo, hay que salirse). Además hay **élites** (anillo, triple vida, 3 gemas) y **hordas** de murciélagos cada 40 s.
-- **Jefes** cada 5 rondas, y son distintos: murciélago gigante que se lanza en picada (ronda 5), archimago con abanicos de bolas y rayos (ronda 10) y toro rey (ronda 15, modo infinito). Aparece el aviso con su nombre y una barra de vida encima.
+- **Enemigos** (dibujos animados de 2 cuadros): fantasma, murciélago (rápido), araña (zigzag), oso (tanque), **toro** (se frena marcando la dirección con puntos y embiste en línea recta), **hechicero** (se mantiene a distancia y dispara bolas lentas; en rondas altas lanza hasta 3 a la vez) y **ojo** (apunta una línea de puntos hacia el jugador, la fija y dispara un rayo por ella: hay que salirse antes; desde la ronda 8 dispara dos). Los que atacan a distancia disparan más seguido con las rondas (`Difficulty.attackSpeedMult`). Además hay **élites** (anillo, triple vida, 3 gemas) y **hordas** de murciélagos cada 40 s. La embestida (`CHARGE` en `enemy_types.lua`) también la usa el murciélago jefe. Los élites salen desde la ronda 3 (hasta 10%), con la vida base por (escala de la ronda + 3); los murciélagos no pueden ser élite (`NO_ELITE`).
+- **Jefes** cada 5 rondas, y son dos que se turnan: murciélago gigante que se lanza en picada (ronda 5, 15…) y archimago con abanicos de bolas y rayos (ronda 10, 20…; usa el dibujo del hechicero ampliado). Aparece el aviso con su nombre y una barra de vida encima.
 - **Gemas y corazones:** los enemigos sueltan gemas de XP (suben de nivel y abren el menú de mejoras) y a veces corazones que curan 1 de vida.
 - **Mejoras** (`data/upgrades.lua`): Vitalidad, Fuerza, Rapidez, Carga, Alcance, Imán, Puntería, armas nuevas, "Acero", niveles de pistola/látigo/rayo, **Escudo** (bloquea un golpe y se recarga) y **Regeneración** (cura 1 de vida cada cierto tiempo).
 - **Sonido** con el sintetizador de Playdate (`systems/sound.lua`) y efectos de golpe opcionales (`systems/effects.lua`).
@@ -59,13 +59,13 @@ Reglas para ti (Claude Code):
 ### Valores clave (ajustables, están al inicio de cada archivo)
 | Módulo | Valores |
 |---|---|
-| Player | radio 8, velocidad 90 px/s, vida 5, invulnerabilidad 1 s (cambian por personaje) |
+| Player | radio 8, velocidad 90 px/s, vida base 10, invulnerabilidad 1 s (cambian por personaje) |
 | Energy | máximo 100, +0,12 por grado girado, −12 por segundo |
 | Round / Config | ronda de 30 s, victoria en la ronda 10, pantalla 400x240 a 30 fps |
-| Difficulty | el intervalo entre enemigos baja 0,07 s por ronda (mínimo 0,3 s), la vida sube 12% por ronda, jefe cada 5 rondas |
-| Enemy | pool de 70; élite desde la ronda 2 (hasta 30% de probabilidad); horda cada 40 s desde la ronda 2 |
+| Difficulty | el intervalo entre enemigos baja 0,07 s por ronda (mínimo 0,3 s), la vida sube 18% por ronda (más un bono de +60% al inicio que se apaga hacia la ronda 5), jefe cada 5 rondas |
+| Enemy | pool de 70; élite desde la ronda 3 (hasta 10% de probabilidad); horda cada 40 s desde la ronda 2 |
 | EnemyAttacks | bolas de 85 px/s (1 de daño); rayo con 1 s de aviso (2 de daño) |
-| Discharge | radio 100, daño 6, empuje 40 px, requiere energía ≥ 95% |
+| Discharge | mejora; radio 100, daño 6, empuje 40 px, energía ≥ 95%, espera 12 s |
 
 ---
 
@@ -115,8 +115,8 @@ La tabla de abajo nombra los archivos sin carpeta.
 | `state.lua` | Máquina de estados: `State.register(nombre, modulo)`, `State.change(nombre)`, `State.update(dt)`, `State.draw()` |
 | `game.lua` | La partida: `Game.start()` reinicia todo, `Game.update(dt)` llama a cada sistema en orden, `Game.finish(resultado)` pasa a la pantalla final |
 | `save.lua` | Mejor ronda, bajas, nivel y victorias guardados con `playdate.datastore` |
-| `characters.lua` | Los 7 personajes: dibujo, vida, velocidad, arma inicial y extras |
-| `discharge.lua` | Descarga de manivela (B con la energía llena): golpea y empuja a los enemigos cercanos |
+| `characters.lua` | Los personajes (4 elegibles, `Characters.LIST`; todos en `Characters.ALL`): dibujo, vida, velocidad, arma inicial y extras |
+| `discharge.lua` | Descarga de manivela (mejora): con la energía llena, B golpea y empuja a los enemigos cercanos; tiene espera |
 | `whip.lua`, `lightning.lua` | El látigo y el rayo (armas automáticas con niveles) |
 | `effects.lua`, `sound.lua` | Efectos de golpe (destello, temblor, humo) y sonido con el sintetizador |
 | `enemy_attacks.lua` | Bolas, abanicos y rayos de los enemigos a distancia y de los jefes (pools) |
@@ -216,12 +216,12 @@ Pasto ralo, caminos de grava que serpentean, farolas al borde de los caminos, ar
 - [x] Armas con dibujo propio: el arma inicial es una espada larga (sin cadena, zona de daño en 3 círculos a lo largo de la hoja); maza con cadena y mandoble listos pero sin usar. Ver "Arte y créditos".
 - [ ] Pendiente: dibujo del personaje (hoy es un círculo negro), retocar el oso, balance del jefe y de las armas.
 
-### RF-15 a RF-23 — resumen (todo en `develop`, salvo RF-23)
+### RF-15 a RF-23 — resumen (todo en `develop`)
 - RF-15/16: pistola visible con 32 ángulos y balas con estela, enemigos y gemas redibujados.
 - RF-17/18/19: látigo, rayo y menú de nivel con iconos.
 - RF-20/21: suelo con tiles, látigo trenzado y efectos de golpe, ajustes del látigo y la araña.
 - RF-22: máquina de estados con título, personajes, final con récord, descarga de manivela, sonido, varias armas a la vez, élites, hordas, corazones, mago, ojo, escudo y regeneración.
-- RF-23 (rama `feature/rf-23-pulido-final`): toro que embiste, tres jefes distintos, pantalla "Cómo jugar", tarjeta e icono del juego y versión 1.0.
+- RF-23: dos jefes distintos (murciélago en picada y archimago), el ojo con línea y rayo, ataques a distancia que mejoran con las rondas, el toro con dibujo nuevo, 4 personajes con una sola arma inicial, descarga como mejora con espera, pantalla "Cómo jugar", tarjeta e icono del juego y versión 1.0.
 
 ### Hoja de ruta (la práctica termina el 20 de diciembre; reunión con el profesor cada 2 semanas)
 Cada iteración = una rama y un PR, con commits atómicos por paso. El profesor pidió elegir bien qué funcionalidad mostrar en cada reunión.

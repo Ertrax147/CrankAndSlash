@@ -29,6 +29,7 @@ Characters = {
     },
     CIENTIFICO = {
         NAME = "Cientifico 1", SPRITE = "images/player/cientifico", BOLTS = true,
+        START_EXTRAS = { lightning = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },

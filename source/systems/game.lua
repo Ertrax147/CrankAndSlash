@@ -14,6 +14,7 @@ Game = {
 -- la de elegir personaje los vuelve a dejar asi antes de aplicar lo del personaje)
 function Game.setDefaults()
     Round.startNumber = 1
+    Stats.testHp = 0
     Round.TIME_LIMIT = Round.DEFAULT_TIME_LIMIT
     Weapon.startingType = "ESPADA_LARGA"
     Ranged.startUnlocked = false

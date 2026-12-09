@@ -5,7 +5,9 @@
 Difficulty = {
     SPAWN_STEP = 0.07,         -- cuantos segundos baja el intervalo entre apariciones en cada nivel
     MIN_SPAWN_INTERVAL = 0.3,  -- el intervalo nunca baja de esto
-    HP_STEP = 0.12,            -- cuanta vida extra tienen los enemigos en cada nivel (0.12 = +12%)
+    HP_STEP = 0.18,            -- cuanta vida extra tienen los enemigos en cada nivel (0.18 = +18%)
+    EARLY_HP_BONUS = 0.6,      -- vida extra al principio (+60% en la ronda 1)...
+    EARLY_HP_DECAY = 0.6,      -- ...que se reduce a 0,6 veces en cada ronda, asi casi no cuenta despues de la 5
     BOSS_EVERY = 5,            -- llega un jefe en cada nivel multiplo de este numero
 }
 
@@ -24,7 +26,9 @@ end
 
 -- Multiplicador de la vida de los enemigos: 1 en el nivel 1 y sube en cada nivel
 function Difficulty.hpMult()
-    return 1 + Difficulty.HP_STEP * (Difficulty.level() - 1)
+    local level = Difficulty.level()
+    local early = 1 + Difficulty.EARLY_HP_BONUS * Difficulty.EARLY_HP_DECAY ^ (level - 1)
+    return (1 + Difficulty.HP_STEP * (level - 1)) * early
 end
 
 -- Los enemigos que atacan a distancia mejoran con las rondas: atacan mas seguido, el mago dispara mas bolas
