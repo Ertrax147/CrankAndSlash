@@ -40,6 +40,7 @@ local function describe(character)
     if extras.pistol then lines[#lines + 1] = "Arma: pistola" end
     if extras.whip then lines[#lines + 1] = "Arma: latigo" end
     if extras.lightning then lines[#lines + 1] = "Arma: rayo" end
+    if character.START_DISCHARGE then lines[#lines + 1] = "Habilidad: descarga" end
     if character.DAMAGE_MULT then lines[#lines + 1] = "Dano: +" .. math.floor((character.DAMAGE_MULT - 1) * 100 + 0.5) .. "%" end
     if character.ENERGY_MULT then lines[#lines + 1] = "Energia: +" .. math.floor((character.ENERGY_MULT - 1) * 100 + 0.5) .. "%" end
     return lines

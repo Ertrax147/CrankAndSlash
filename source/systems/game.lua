@@ -37,6 +37,7 @@ function Game.applyCharacterStart(character)
     Ranged.startUnlocked = extras.pistol or false
     Whip.startUnlocked = extras.whip or false
     Lightning.startUnlocked = extras.lightning or false
+    Discharge.startUnlocked = character.START_DISCHARGE or false
 end
 
 -- Empieza una partida desde cero (se llama al arrancar, al jugar de nuevo y desde las pantallas de
