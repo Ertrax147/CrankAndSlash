@@ -4,10 +4,23 @@ local gfx = playdate.graphics
 
 Enemy = {
     POOL_SIZE = 70, -- mas que antes: en las rondas altas aparecen muchos mas enemigos a la vez
+    -- Elites: de vez en cuando un enemigo normal sale mas fuerte, con un anillo alrededor
+    ELITE_MIN_LEVEL = 2,     -- desde que ronda pueden aparecer
+    ELITE_CHANCE_STEP = 0.04, -- cuanto sube su probabilidad en cada ronda
+    ELITE_MAX_CHANCE = 0.3,  -- y hasta donde llega
+    ELITE_HP_MULT = 3,       -- tienen el triple de vida
+    ELITE_SPEED_MULT = 1.15, -- y son un poco mas rapidos
+    ELITE_GEMS = 3,          -- sueltan 3 gemas en vez de 1
+    -- Hordas: de golpe aparecen muchos enemigos juntos, en fila, desde un lado de la pantalla
+    HORDE_BASE = 8,          -- cuantos en la primera horda
+    HORDE_PER_LEVEL = 2,     -- cuantos mas por cada ronda
+    HORDE_MAX = 22,          -- tope de enemigos por horda
 }
 
 local function newEnemyObject()
-    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, hitTimer = 0, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
+    local hitTimers = {} -- cuanto falta para que cada arma que gira pueda volver a golpearlo (ver Weapon.MAX)
+    for i = 1, Weapon.MAX do hitTimers[i] = 0 end
+    return { active = false, x = 0, y = 0, hp = 0, maxHp = 1, prevHp = 0, flash = 0, elite = false, attackTimer = 0, hitTimers = hitTimers, lastWhipSwing = 0, animTimer = 0, def = EnemyTypes.LIST[1] }
 end
 
 -- Los dos cuadros de animacion de cada tipo, cargados una sola vez: frames[tipo][1] y frames[tipo][2]
@@ -42,6 +55,21 @@ local function pickType()
     end
 end
 
+-- Deja un enemigo recien tomado del pool listo para empezar: su tipo, su vida (mayor en las rondas
+-- altas) y todos sus campos reiniciados (el pool reutiliza los objetos).
+local function activate(e, def)
+    e.def = def
+    e.hp = def.HP * Difficulty.hpMult()
+    e.maxHp = e.hp -- para dibujar la barra de vida del jefe
+    for i = 1, Weapon.MAX do e.hitTimers[i] = 0 end
+    e.lastWhipSwing = 0 -- ningun golpe de latigo lo ha tocado todavia
+    e.prevHp = e.hp
+    e.flash = 0
+    e.elite = false
+    e.attackTimer = (def.ATTACK_COOLDOWN or 0) * (0.5 + math.random()) -- el primer ataque tarda un poco, distinto en cada uno
+    e.animTimer = math.random() * def.ANIM_TIME * 2 -- empieza en un punto al azar, asi no aletean todos igual
+end
+
 -- Activa un enemigo del tipo "def" en un borde aleatorio de lo que se ve en pantalla,
 -- calculado alrededor de la camara (no de un borde fijo, el mundo es infinito).
 local function spawnOfType(def)
@@ -65,19 +93,51 @@ local function spawnOfType(def)
     else
         e.x = right + r; e.y = math.random(top, bottom)
     end
-    e.def = def
-    e.hp = def.HP * Difficulty.hpMult() -- mas vida en las rondas altas
-    e.maxHp = e.hp -- para dibujar la barra de vida del jefe
-    e.hitTimer = 0
-    e.lastWhipSwing = 0 -- ningun golpe de latigo lo ha tocado todavia
-    e.prevHp = e.hp
-    e.flash = 0
-    e.animTimer = math.random() * def.ANIM_TIME * 2 -- empieza en un punto al azar, asi no aletean todos igual
+    activate(e, def)
+    -- de vez en cuando, un enemigo normal sale elite
+    local level = Difficulty.level()
+    if not def.BOSS and level >= Enemy.ELITE_MIN_LEVEL then
+        local chance = math.min(Enemy.ELITE_MAX_CHANCE, Enemy.ELITE_CHANCE_STEP * (level - 1))
+        if math.random() < chance then
+            e.elite = true
+            e.hp = e.hp * Enemy.ELITE_HP_MULT
+            e.maxHp = e.hp
+            e.prevHp = e.hp
+        end
+    end
 end
 
 -- Hace aparecer un enemigo normal, de un tipo elegido segun la ronda
 function Enemy.spawn()
     spawnOfType(pickType())
+end
+
+-- Hace aparecer una horda: muchos enemigos rapidos (murcielagos) en fila, justo afuera de un lado
+-- de la pantalla. Cuantos hay depende de la ronda.
+function Enemy.spawnHorde()
+    local def = Difficulty.level() >= EnemyTypes.MURCIELAGO.MIN_ROUND and EnemyTypes.MURCIELAGO or EnemyTypes.FANTASMA
+    local count = math.min(Enemy.HORDE_MAX, Enemy.HORDE_BASE + Enemy.HORDE_PER_LEVEL * Difficulty.level())
+    local left = Camera.x - Config.SCREEN_W / 2
+    local right = Camera.x + Config.SCREEN_W / 2
+    local top = Camera.y - Config.SCREEN_H / 2
+    local bottom = Camera.y + Config.SCREEN_H / 2
+    local side = math.random(4)
+    for i = 1, count do
+        local e = Enemy.pool:acquire()
+        if not e then return end
+        local along = (i - 0.5) / count
+        local stagger = (i % 2) * 12 -- alternados en dos filas, para que no sea una linea perfecta
+        if side == 1 then
+            e.x = left + along * (right - left); e.y = top - def.RADIUS - stagger
+        elseif side == 2 then
+            e.x = left + along * (right - left); e.y = bottom + def.RADIUS + stagger
+        elseif side == 3 then
+            e.x = left - def.RADIUS - stagger; e.y = top + along * (bottom - top)
+        else
+            e.x = right + def.RADIUS + stagger; e.y = top + along * (bottom - top)
+        end
+        activate(e, def)
+    end
 end
 
 -- Hace aparecer al jefe (se llama al empezar una ronda de jefe)
@@ -143,16 +203,36 @@ function Enemy.update(dt)
             if dist > 0 then
                 local dirX = dx / dist
                 local dirY = dy / dist
+                local keep = e.def.KEEP_DISTANCE
+                if keep then
+                    -- enemigo a distancia: se acerca hasta KEEP_DISTANCE, y si el jugador se le acerca mucho, retrocede
+                    if dist < keep * 0.7 then dirX, dirY = -dirX, -dirY
+                    elseif dist < keep then dirX, dirY = 0, 0 end
+                end
                 if e.def.WOBBLE then
                     -- zigzag: se suma un empuje hacia un lado (perpendicular a la direccion al jugador)
                     -- que cambia de lado con el tiempo; animTimer parte distinto en cada enemigo
                     local sway = math.sin(e.animTimer * e.def.WOBBLE_SPEED) * e.def.WOBBLE
                     dirX, dirY = dirX - dirY * sway, dirY + dirX * sway
                 end
-                e.x = e.x + dirX * e.def.SPEED * dt
-                e.y = e.y + dirY * e.def.SPEED * dt
+                local speed = e.def.SPEED * (e.elite and Enemy.ELITE_SPEED_MULT or 1)
+                e.x = e.x + dirX * speed * dt
+                e.y = e.y + dirY * speed * dt
             end
-            if e.hitTimer > 0 then e.hitTimer = e.hitTimer - dt end
+            if e.def.ATTACK then
+                -- ataca cada ATTACK_COOLDOWN segundos, pero solo si ya se ve en pantalla
+                e.attackTimer = e.attackTimer - dt
+                if e.attackTimer <= 0 then
+                    local screenX, screenY = Camera.toScreen(e.x, e.y)
+                    if screenX > 0 and screenX < Config.SCREEN_W and screenY > 0 and screenY < Config.SCREEN_H then
+                        e.attackTimer = e.def.ATTACK_COOLDOWN
+                        if e.def.ATTACK == "shoot" then EnemyAttacks.shoot(e.x, e.y) else EnemyAttacks.bolt() end
+                    end
+                end
+            end
+            for i = 1, Weapon.MAX do
+                if e.hitTimers[i] > 0 then e.hitTimers[i] = e.hitTimers[i] - dt end
+            end
             -- si perdio vida desde el cuadro anterior, destella un momento (efecto opcional, ver Effects)
             if e.hp < e.prevHp then e.flash = Effects.HIT_FLASH_TIME end
             e.prevHp = e.hp
@@ -175,6 +255,17 @@ local function drawEnemy(e)
     if flashing then gfx.setImageDrawMode(gfx.kDrawModeFillBlack) end -- silueta negra mientras destella
     image:draw(screenX - w / 2, screenY - h / 2)
     if flashing then gfx.setImageDrawMode(gfx.kDrawModeCopy) end
+    if e.elite then
+        -- anillo que late alrededor del elite
+        local ring = math.max(w, h) / 2 + 2 + math.floor(math.sin(e.animTimer * 8) + 1)
+        gfx.setColor(gfx.kColorWhite)
+        gfx.setLineWidth(4)
+        gfx.drawCircleAtPoint(screenX, screenY, ring)
+        gfx.setColor(gfx.kColorBlack)
+        gfx.setLineWidth(2)
+        gfx.drawCircleAtPoint(screenX, screenY, ring)
+        gfx.setLineWidth(1)
+    end
     if e.def.BOSS then
         -- barra de vida del jefe, encima de su dibujo: se vacia a medida que le pegas
         local barW, barH = 40, 5

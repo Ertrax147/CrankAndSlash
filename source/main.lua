@@ -20,112 +20,46 @@ import "data/enemy_types"
 import "entities/enemy"
 import "entities/gems"
 import "entities/projectile"
+import "entities/enemy_attacks"
 import "systems/ranged"
 import "systems/whip"
 import "systems/lightning"
+import "systems/discharge"
 import "systems/effects"
 import "systems/combat"
 import "systems/spawner"
+import "systems/sound"
+import "systems/state"
+import "systems/save"
+import "systems/game"
 import "ui/hud"
 import "ui/debug"
 import "ui/notices"
 import "ui/level_menu"
 import "ui/test_menu"
+import "ui/title"
+import "ui/character_select"
+import "ui/end_screen"
 
-local gfx = playdate.graphics
+-- Los estados de la maquina de estados (ver systems/state.lua)
+State.register("title", Title)
+State.register("select", CharacterSelect)
+State.register("test_menu", TestMenu)
+State.register("game", Game)
+State.register("end", EndScreen)
 
-local gameOver = false
--- Con que pantalla estamos: la de pruebas (al abrir, si Config.DEBUG_MENU) o el juego
-local screen = Config.DEBUG_MENU and "test_menu" or "game"
-
--- Deja el juego como al empezar (se llama al arrancar y al reiniciar despues de morir)
-local function resetGame()
-    Energy.reset()
-    Round.reset()
-    Xp.reset()
-    Stats.reset()
-    Player.reset()
-    Camera.reset()
-    Weapon.reset()
-    Enemy.reset()
-    Gems.reset()
-    Projectile.reset()
-    Ranged.reset()
-    Whip.reset()
-    Lightning.reset()
-    Effects.reset()
-    Notices.reset()
-    Spawner.reset()
-    LevelMenu.reset() -- despues de Xp.reset: toma el nivel inicial
-    gameOver = false
-end
-
-resetGame()
+Save.load()
+Game.start() -- deja todos los modulos con valores validos desde el primer cuadro
 TestMenu.reset()
+State.change("title")
+
+-- Menu del sistema (boton Menu de la consola): volver al titulo y activar o quitar el sonido
+local menu = playdate.getSystemMenu()
+menu:addMenuItem("Titulo", function() State.change("title") end)
+menu:addCheckmarkMenuItem("Sonido", Sound.enabled, function(value) Sound.enabled = value end)
 
 function playdate.update()
-    local dt = Config.DT
-
-    if screen == "test_menu" then
-        if TestMenu.update() then
-            TestMenu.apply() -- aplica lo elegido y empieza la partida desde cero
-            resetGame()
-            screen = "game"
-        end
-        TestMenu.draw()
-        return
-    end
-
-    if LevelMenu.isOpen() then
-        LevelMenu.update() -- con el menu abierto el juego esta en pausa
-    elseif not gameOver then
-        Energy.update(dt)
-        if Round.update(dt) then
-            Spawner.newRound()
-            local roundText = "Ronda " .. Round.number
-            if Difficulty.isBossRound() then roundText = roundText .. " - JEFE!" end
-            Notices.show("round", roundText)
-        end
-        Notices.update(dt)
-        Player.update(dt)
-        Camera.update()
-        Weapon.update(dt)
-        Ranged.update(dt)
-        Whip.update(dt)
-        Lightning.update(dt)
-
-        Spawner.update(dt)
-        Enemy.update(dt)
-        Projectile.update(dt)
-        Combat.update()
-        Gems.update(dt)
-        Effects.update(dt)
-
-        LevelMenu.detectLevelUp()
-        if Player.hp <= 0 then gameOver = true end
-        if not gameOver then LevelMenu.openIfPending() end
-    elseif playdate.buttonJustPressed(playdate.kButtonA) then
-        resetGame()
-    end
-
-    gfx.clear(gfx.kColorWhite)
-    Map.draw()
-    Gems.draw()
-    Enemy.draw()
-    Weapon.draw()
-    Whip.draw()
-    Projectile.draw()
-    Effects.draw()
-    Player.draw()
-    Ranged.draw()
-    Lightning.draw()
-    if Config.DEBUG_HITBOXES then DebugDraw.hitboxes() end
-    Hud.draw()
-    Notices.draw()
-    if gameOver then
-        gfx.drawText("GAME OVER - presiona A", 110, 110)
-    end
-    if LevelMenu.isOpen() then
-        LevelMenu.draw()
-    end
+    Sound.update(Config.DT)
+    State.update(Config.DT)
+    State.draw()
 end

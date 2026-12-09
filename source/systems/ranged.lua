@@ -10,6 +10,8 @@ Ranged = {
     TURN_SPEED = 14,     -- que tan rapido gira el dibujo hacia el enemigo (radianes por segundo)
     FLASH_TIME = 0.07,   -- cuanto dura el fogonazo
     RECOIL = 3,          -- cuantos pixeles retrocede la pistola al disparar
+    MAX_LEVEL = 3,       -- nivel maximo (las mejoras "Pistola +" lo suben)
+    SPREAD = 0.2,        -- separacion entre balas del mismo disparo (radianes, unos 11 grados)
 }
 
 -- La pistola ya viene dibujada en 32 angulos (arte/herramientas/generar_pistola.py): girar un dibujo
@@ -26,6 +28,7 @@ Ranged.startUnlocked = false -- true: la partida empieza con la pistola (la pant
 function Ranged.reset()
     Ranged.cooldown = 0
     Ranged.unlocked = Ranged.startUnlocked
+    Ranged.level = 1     -- sube con la mejora "Pistola +": una bala mas por disparo en cada nivel
     Ranged.aimX = 1  -- hacia donde apunta la pistola (vector de largo 1)
     Ranged.aimY = 0
     Ranged.drawAngle = 0 -- angulo con que se dibuja la pistola (radianes); persigue a la punteria
@@ -64,8 +67,16 @@ function Ranged.update(dt)
     local reach = math.min(Ranged.GUN_DISTANCE + Ranged.MUZZLE_LENGTH, dist)
     local muzzleX = Player.x + Ranged.aimX * reach
     local muzzleY = Player.y + Ranged.aimY * reach
-    Projectile.spawn(muzzleX, muzzleY, muzzleX + Ranged.aimX, muzzleY + Ranged.aimY)
+    -- una bala por nivel, repartidas en abanico alrededor de la punteria (la del medio va derecho)
+    for shot = 1, Ranged.level do
+        local turn = (shot - (Ranged.level + 1) / 2) * Ranged.SPREAD
+        local cosT, sinT = math.cos(turn), math.sin(turn)
+        local dirX = Ranged.aimX * cosT - Ranged.aimY * sinT
+        local dirY = Ranged.aimX * sinT + Ranged.aimY * cosT
+        Projectile.spawn(muzzleX, muzzleY, muzzleX + dirX, muzzleY + dirY)
+    end
     Ranged.flash = Ranged.FLASH_TIME
+    Sound.play("shoot")
     -- igual que Weapon.update: mas energia, menos espera entre disparos
     Ranged.cooldown = (Ranged.BASE_COOLDOWN - (Ranged.BASE_COOLDOWN - Ranged.MIN_COOLDOWN) * Energy.ratio()) / Stats.fireRateMult
 end

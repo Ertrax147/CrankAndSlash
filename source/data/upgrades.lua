@@ -12,7 +12,8 @@ Upgrades = {
     ENERGY_STEP = 0.10,   -- +10% de energia por giro de manivela
     FIRE_RATE_STEP = 0.10, -- +10% de cadencia de la pistola
     PICKUP_STEP = 14,     -- pixeles extra de alcance para recoger gemas
-    REACH_STEP = 0.15     -- +15% de distancia a la que gira el arma
+    REACH_STEP = 0.15,    -- +15% de distancia a la que gira el arma
+    MELEE_STEP = 0.3      -- +30% de dano en las armas que giran (mejora "Acero")
 }
 
 -- Convierte 0.15 en "15" para escribirlo en las descripciones
@@ -80,6 +81,68 @@ Upgrades.LIST = {
         text = "Arma nueva: rayo sobre un enemigo",
         apply = function() Lightning.unlocked = true end,
         available = function() return not Lightning.unlocked end, -- solo se ofrece una vez
+    },
+    {
+        name = "Espada larga",
+        icon = "images/icons/espada",
+        text = "Arma nueva: gira al otro lado",
+        apply = function() Weapon.add("ESPADA_LARGA") end,
+        available = function() return Weapon.canAdd("ESPADA_LARGA") end, -- solo si no la tienes
+    },
+    {
+        name = "Maza",
+        icon = "images/icons/maza",
+        text = "Arma nueva: gira al otro lado",
+        apply = function() Weapon.add("MAZA") end,
+        available = function() return Weapon.canAdd("MAZA") end,
+    },
+    {
+        name = "Mandoble",
+        icon = "images/icons/mandoble",
+        text = "Arma nueva: lenta, pero pega doble",
+        apply = function() Weapon.add("MANDOBLE") end,
+        available = function() return Weapon.canAdd("MANDOBLE") end,
+    },
+    {
+        name = "Acero",
+        icon = "images/icons/acero",
+        text = "+" .. percent(Upgrades.MELEE_STEP) .. "% de dano en las armas que giran",
+        apply = function() Stats.meleeMult = Stats.meleeMult + Upgrades.MELEE_STEP end,
+    },
+    {
+        name = "Pistola +",
+        icon = "images/icons/pistola_mas",
+        text = "+1 bala por disparo (maximo 3)",
+        apply = function() Ranged.level = Ranged.level + 1 end,
+        available = function() return Ranged.unlocked and Ranged.level < Ranged.MAX_LEVEL end,
+    },
+    {
+        name = "Latigo +",
+        icon = "images/icons/latigo_mas",
+        text = "+20% de alcance y +1 de dano",
+        apply = function() Whip.level = Whip.level + 1 end,
+        available = function() return Whip.unlocked and Whip.level < Whip.MAX_LEVEL end,
+    },
+    {
+        name = "Rayo +",
+        icon = "images/icons/rayo_mas",
+        text = "+1 rayo a la vez y mas seguidos",
+        apply = function() Lightning.level = Lightning.level + 1 end,
+        available = function() return Lightning.unlocked and Lightning.level < Lightning.MAX_LEVEL end,
+    },
+    {
+        name = "Escudo",
+        icon = "images/icons/escudo",
+        text = "Bloquea un golpe y se recarga solo",
+        apply = function() Stats.shield = true end,
+        available = function() return not Stats.shield end,
+    },
+    {
+        name = "Regeneracion",
+        icon = "images/icons/regeneracion",
+        text = "Te cura 1 de vida cada cierto tiempo (mas seguido en cada nivel)",
+        apply = function() Stats.regenLevel = Stats.regenLevel + 1 end,
+        available = function() return Stats.regenLevel < #Player.REGEN_TIMES end,
     },
     {
         name = "Punteria",

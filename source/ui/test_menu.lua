@@ -113,6 +113,11 @@ rows[12] = {
     options = { { text = "No", value = false }, { text = "Si", value = true } },
     apply = function(enabled) Effects.startEnabled = enabled end,
 }
+rows[13] = {
+    label = "Sonido", index = 1,
+    options = { { text = "Si", value = true }, { text = "No", value = false } },
+    apply = function(enabled) Sound.enabled = enabled end,
+}
 local cursor = 1 -- fila seleccionada
 local scroll = 0 -- cuantas filas de arriba estan escondidas (la lista se desplaza si hay mas de VISIBLE_ROWS)
 
@@ -123,8 +128,8 @@ function TestMenu.reset()
     end
 end
 
--- Mueve el cursor y cambia los valores. Devuelve true el cuadro en que se aprieta A (empezar).
-function TestMenu.update()
+-- Mueve el cursor y cambia los valores. A aplica todo y empieza la partida; B vuelve al titulo.
+function TestMenu.update(dt)
     if playdate.buttonJustPressed(playdate.kButtonUp) then cursor = cursor - 1 end
     if playdate.buttonJustPressed(playdate.kButtonDown) then cursor = cursor + 1 end
     if cursor < 1 then cursor = #rows end
@@ -140,7 +145,13 @@ function TestMenu.update()
     if row.index < 1 then row.index = #row.options end
     if row.index > #row.options then row.index = 1 end
 
-    return playdate.buttonJustPressed(playdate.kButtonA)
+    if playdate.buttonJustPressed(playdate.kButtonA) then
+        TestMenu.apply() -- aplica lo elegido y empieza la partida desde cero
+        Game.start()
+        State.change("game")
+    elseif playdate.buttonJustPressed(playdate.kButtonB) then
+        State.change("title")
+    end
 end
 
 -- Aplica todo lo elegido (se llama justo antes de empezar la partida)
@@ -185,5 +196,5 @@ function TestMenu.draw()
     if scroll + VISIBLE_ROWS < #rows then gfx.drawText("v", 284, 30 + (VISIBLE_ROWS - 1) * ROW_HEIGHT) end
 
     drawPreview()
-    gfx.drawText("Arriba/Abajo  Izq/Der  A: empezar", 24, Config.SCREEN_H - 28)
+    gfx.drawText("Arriba/Abajo  Izq/Der  A: empezar  B: atras", 24, Config.SCREEN_H - 28)
 end

@@ -15,9 +15,14 @@ function Hud.draw()
     gfx.drawText("HP: " .. Player.hp .. "/" .. Stats.maxHp(), 4, 4)
     gfx.drawText("Ronda: " .. Round.number, 170, 4)
     gfx.drawText("Tiempo: " .. math.ceil(Round.timeLeft), 300, 4)
+    gfx.drawText("Bajas: " .. Game.kills, 4, 20)
     -- barra de energia de la manivela
     gfx.drawRect(4, 226, 100, 10)
     gfx.fillRect(4, 226, 100 * Energy.ratio(), 10)
+    -- aviso de la descarga: parpadea cuando la energia esta casi llena
+    if Discharge.ready() and math.floor(Game.time * 4) % 2 == 0 then
+        gfx.drawText("B: DESCARGA!", 4, 208)
+    end
     -- nivel y barra de experiencia
     gfx.drawText("Nv. " .. Xp.level, 110, 220)
     gfx.drawRect(Hud.XP_BAR_X, Hud.XP_BAR_Y, Hud.XP_BAR_W, Hud.XP_BAR_H)

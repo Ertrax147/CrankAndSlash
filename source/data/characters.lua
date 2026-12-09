@@ -9,33 +9,45 @@
 --   WHEEL_X / WHEEL_Y (opcionales): centro de la caja, donde se dibuja el volante (la alternativa a la
 --     manivela). Con el volante se usan los dibujos SPRITE .. "_volante" (la caja sin el rayo)
 --   ANTENNA_X / ANTENNA_Y (opcionales): centro de la bola de la antena, de donde pueden salir los rayos
+--   Lo que lo hace distinto (todo opcional; lo que falta vale lo normal):
+--     HP_BONUS: vida maxima extra (puede ser negativa)   SPEED_MULT / DAMAGE_MULT / ENERGY_MULT: multiplican
+--     la velocidad, el dano y la energia que da cada giro de la manivela
+--     START_WEAPON: arma que gira con la que empieza (nombre en weapon_types.lua; por defecto la espada larga)
+--     START_EXTRAS: armas extra con las que empieza, { pistol = true, whip = true, lightning = true }
 Characters = {
     GUERRERO = {
         NAME = "Guerrero", SPRITE = "images/player/guerrero", BOLTS = false,
+        HP_BONUS = 1, DAMAGE_MULT = 1.2, SPEED_MULT = 0.95, START_WEAPON = "MANDOBLE",
     },
     CIENTIFICO_ARMADURA = {
         NAME = "Cient. armadura", SPRITE = "images/player/cientifico_armadura", BOLTS = true,
+        HP_BONUS = 3, SPEED_MULT = 0.85, START_WEAPON = "MAZA",
     },
     CIENTIFICO_SIMPLE = {
         NAME = "Cient. simple", SPRITE = "images/player/cientifico_simple", BOLTS = true,
+        HP_BONUS = -1, SPEED_MULT = 1.15,
     },
     CIENTIFICO = {
         NAME = "Cientifico 1", SPRITE = "images/player/cientifico", BOLTS = true,
+        START_EXTRAS = { lightning = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
     CIENTIFICO_REDONDO = {
         NAME = "Cientifico 2", SPRITE = "images/player/cientifico_redondo", BOLTS = true,
+        ENERGY_MULT = 1.25,
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
     CIENTIFICO_NUBE = {
         NAME = "Cientifico 3", SPRITE = "images/player/cientifico_nube", BOLTS = true,
+        HP_BONUS = -1, START_EXTRAS = { pistol = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
     CIENTIFICO_PROFESOR = {
         NAME = "Profesor", SPRITE = "images/player/cientifico_profesor", BOLTS = true,
+        HP_BONUS = 2, SPEED_MULT = 0.9, START_EXTRAS = { whip = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
