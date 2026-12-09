@@ -9,7 +9,7 @@ local LINES = {
     { "Cruceta", "mueve al personaje" },
     { "Manivela", "carga energia: armas mas rapidas" },
     { "Armas", "atacan solas, no hay que apuntar" },
-    { "B", "con la energia llena: DESCARGA" },
+    { "B", "DESCARGA (mejora), con energia llena" },
     { "Gemas", "suben de nivel: elige una mejora" },
     { "Meta", "sobrevive 10 rondas; jefe cada 5" },
 }

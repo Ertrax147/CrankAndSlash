@@ -19,6 +19,7 @@ function Game.setDefaults()
     Ranged.startUnlocked = false
     Whip.startUnlocked = false
     Lightning.startUnlocked = false
+    Discharge.startUnlocked = false
     Effects.startEnabled = true
     Whip.aimMode = "NEAREST"
     Whip.drawStyle = "BRAID"

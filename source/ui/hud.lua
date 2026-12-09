@@ -22,6 +22,8 @@ function Hud.draw()
     -- aviso de la descarga: parpadea cuando la energia esta casi llena
     if Discharge.ready() and math.floor(Game.time * 4) % 2 == 0 then
         gfx.drawText("B: DESCARGA!", 4, 208)
+    elseif Discharge.unlocked and Discharge.cooldown > 0 then
+        gfx.drawText("Descarga: " .. math.ceil(Discharge.cooldown) .. " s", 4, 208) -- todavia se esta recargando
     end
     -- nivel y barra de experiencia
     gfx.drawText("Nv. " .. Xp.level, 110, 220)

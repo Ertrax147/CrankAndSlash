@@ -3,6 +3,7 @@
 # Necesita Pillow (pip install Pillow). Guarda cada icono en source/images/icons/<nombre>.png;
 # el nombre es el que usa la mejora en source/data/upgrades.lua (campo ICON).
 import os
+import math
 from PIL import Image, ImageDraw
 
 B = (0, 0, 0, 255)
@@ -165,6 +166,17 @@ def shield():  # Escudo: forma clasica con una franja clara
     return img
 
 
+def burst():  # Descarga: onda en estrella con un circulo al centro
+    img, d = canvas()
+    c = SIZE // 2
+    for ang in range(0, 360, 45):
+        x = c + 10 * math.cos(math.radians(ang)); y = c + 10 * math.sin(math.radians(ang))
+        d.line((c, c, x, y), fill=B, width=2)
+    d.ellipse((c - 5, c - 5, c + 5, c + 5), fill=B)
+    d.ellipse((c - 2, c - 2, c + 2, c + 2), fill=W)
+    return img
+
+
 def with_plus(img):
     """Le agrega un + en la esquina de arriba a la derecha: asi una mejora de arma se distingue del arma."""
     out = img.copy(); d = ImageDraw.Draw(out)
@@ -177,7 +189,7 @@ ICONS = {
     'vitalidad': heart, 'fuerza': fist, 'rapidez': speed, 'carga': battery, 'alcance': reach,
     'iman': magnet, 'pistola': pistol, 'latigo': whip, 'rayo': bolt, 'punteria': crosshair,
     'espada': sword, 'mandoble': greatsword, 'maza': mace, 'acero': anvil,
-    'escudo': shield, 'regeneracion': lambda: with_plus(heart()),
+    'descarga': burst, 'escudo': shield, 'regeneracion': lambda: with_plus(heart()),
     'pistola_mas': lambda: with_plus(pistol()), 'latigo_mas': lambda: with_plus(whip()), 'rayo_mas': lambda: with_plus(bolt()),
 }
 

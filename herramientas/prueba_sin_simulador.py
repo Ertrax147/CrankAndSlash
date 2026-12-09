@@ -153,7 +153,8 @@ def run(seed, debug_hitboxes):
 
         # cambia de personaje jugable cada tanto, para probar los dibujos y datos de todos
         if frame % 500 == 0:
-            lua.execute(f"Player.setCharacter(Characters.LIST[({frame // 500} + {seed}) % #Characters.LIST + 1])")
+            lua.execute(f"Player.setCharacter(Characters.ALL[({frame // 500} + {seed}) % #Characters.ALL + 1])")
+            lua.execute("Discharge.unlocked = true")  # la descarga es una mejora: aqui se fuerza para probarla
             lua.execute(f"Whip.unlocked = {'true' if (frame // 500) % 2 == 0 else 'false'}")  # latigo encendido y apagado
             lua.execute(f"Lightning.unlocked = {'true' if (frame // 500) % 3 != 1 else 'false'}")  # rayo encendido y apagado
             lua.execute(f'Lightning.style = "{("BRANCHES", "SIMPLE")[(frame // 500 + seed) % 2]}"')  # estilo del rayo

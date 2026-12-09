@@ -12,7 +12,7 @@
 --   Lo que lo hace distinto (todo opcional; lo que falta vale lo normal):
 --     HP_BONUS: vida maxima extra (puede ser negativa)   SPEED_MULT / DAMAGE_MULT / ENERGY_MULT: multiplican
 --     la velocidad, el dano y la energia que da cada giro de la manivela
---     START_WEAPON: arma que gira con la que empieza (nombre en weapon_types.lua; por defecto la espada larga)
+--     START_WEAPON: arma que gira con la que empieza (nombre en weapon_types.lua; "NONE" = ninguna, empieza solo con un arma extra)
 --     START_EXTRAS: armas extra con las que empieza, { pistol = true, whip = true, lightning = true }
 Characters = {
     GUERRERO = {
@@ -29,7 +29,7 @@ Characters = {
     },
     CIENTIFICO = {
         NAME = "Cientifico 1", SPRITE = "images/player/cientifico", BOLTS = true,
-        START_EXTRAS = { lightning = true },
+        START_WEAPON = "NONE", START_EXTRAS = { lightning = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
@@ -47,14 +47,20 @@ Characters = {
     },
     CIENTIFICO_PROFESOR = {
         NAME = "Profesor", SPRITE = "images/player/cientifico_profesor", BOLTS = true,
-        HP_BONUS = 2, SPEED_MULT = 0.9, START_EXTRAS = { whip = true },
+        HP_BONUS = 2, SPEED_MULT = 0.9, START_WEAPON = "NONE", START_EXTRAS = { whip = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },
 }
 
 -- Orden en que se ofrecen al elegir
+-- Los 4 que se pueden elegir al jugar: cada uno empieza con UNA sola arma
 Characters.LIST = {
+    Characters.CIENTIFICO, Characters.CIENTIFICO_PROFESOR, Characters.CIENTIFICO_ARMADURA, Characters.GUERRERO,
+}
+
+-- Todos los disenos, incluso los que no se ofrecen (la pantalla de pruebas los deja ver)
+Characters.ALL = {
     Characters.CIENTIFICO, Characters.CIENTIFICO_REDONDO, Characters.CIENTIFICO_NUBE,
     Characters.CIENTIFICO_PROFESOR, Characters.CIENTIFICO_ARMADURA, Characters.CIENTIFICO_SIMPLE,
     Characters.GUERRERO,
