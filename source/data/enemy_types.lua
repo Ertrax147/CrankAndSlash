@@ -37,7 +37,7 @@ EnemyTypes = {
     },
     -- Mago: se mantiene a distancia y lanza bolas lentas hacia el jugador
     MAGO = {
-        RADIUS = 7, SPEED = 32, HP = 8, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
+        RADIUS = 7, SPEED = 32, HP = 6, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
         SPRITE = "images/enemies/mago", ANIM_TIME = 0.35,
         KEEP_DISTANCE = 110, ATTACK = "shoot", ATTACK_COOLDOWN = 2.4, -- en rondas altas dispara varias bolas y mas seguido
     },
