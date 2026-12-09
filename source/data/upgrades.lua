@@ -133,7 +133,7 @@ Upgrades.LIST = {
     {
         name = "Regeneracion",
         icon = "images/icons/regeneracion",
-        text = "Te cura 1 de vida cada cierto tiempo (mas seguido en cada nivel)",
+        text = "Te cura 1 de vida cada cierto tiempo",
         apply = function() Stats.regenLevel = Stats.regenLevel + 1 end,
         available = function() return Stats.regenLevel < #Player.REGEN_TIMES end,
     },
