@@ -8,7 +8,7 @@ Enemy = {
     ELITE_MIN_LEVEL = 3,     -- desde que ronda pueden aparecer
     ELITE_CHANCE_STEP = 0.012, -- cuanto sube su probabilidad en cada ronda
     ELITE_MAX_CHANCE = 0.1,  -- y hasta donde llega (uno de cada 10 como mucho)
-    ELITE_HP_MULT = 5,       -- tienen cinco veces la vida (aguantan bastante mas que uno normal)
+    ELITE_HP_EXTRA = 3,      -- su vida es la base x (escala de la ronda + 3): se SUMA, no se multiplica, para que no crezca sin control
     ELITE_SPEED_MULT = 1.0,  -- misma velocidad que uno normal (con mas, un elite rapido se pega al jugador y no se puede matar)
     ELITE_GEMS = 3,          -- sueltan 3 gemas en vez de 1
     -- Hordas: de golpe aparecen muchos enemigos juntos, en fila, desde un lado de la pantalla
@@ -110,7 +110,7 @@ local function spawnOfType(def)
         local chance = math.min(Enemy.ELITE_MAX_CHANCE, Enemy.ELITE_CHANCE_STEP * (level - 1))
         if math.random() < chance then
             e.elite = true
-            e.hp = e.hp * Enemy.ELITE_HP_MULT
+            e.hp = def.HP * (Difficulty.hpMult() + Enemy.ELITE_HP_EXTRA)
             e.maxHp = e.hp
             e.prevHp = e.hp
         end

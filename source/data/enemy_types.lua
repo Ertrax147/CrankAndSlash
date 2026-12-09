@@ -16,7 +16,7 @@
 --     FAN_SPREAD) y "mixed" (alterna abanico y zona de rayo). Con las rondas atacan mas seguido (ver Difficulty).
 --   CHARGE (opcional): el enemigo corre hacia el jugador y, al estar a TRIGGER pixeles, se frena (WINDUP segundos,
 --     marca la direccion), se lanza en linea recta (DASH_SPEED durante DASH_TIME) y descansa REST segundos.
---   NO_ELITE (opcional): true si nunca puede salir como elite (los muy rapidos)
+--   NO_ELITE (opcional): true si nunca puede salir como elite (los muy rapidos y los que ya tienen mucha vida o una mecanica propia)
 --   SCALE (opcional): agranda el dibujo (los jefes usan los dibujos de otros enemigos, ampliados).
 EnemyTypes = {
     FANTASMA = {
@@ -39,18 +39,21 @@ EnemyTypes = {
     MAGO = {
         RADIUS = 7, SPEED = 32, HP = 8, DAMAGE = 1, MIN_ROUND = 3, WEIGHT = 22,
         SPRITE = "images/enemies/mago", ANIM_TIME = 0.35,
+        NO_ELITE = true,
         KEEP_DISTANCE = 110, ATTACK = "shoot", ATTACK_COOLDOWN = 2.4, -- en rondas altas dispara varias bolas y mas seguido
     },
     -- Ojo: flota a distancia, apunta una linea hacia el jugador y, tras un aviso, dispara un rayo por ella (hay que salirse)
     OJO = {
         RADIUS = 7, SPEED = 26, HP = 10, DAMAGE = 1, MIN_ROUND = 5, WEIGHT = 16,
         SPRITE = "images/enemies/ojo", ANIM_TIME = 0.4,
+        NO_ELITE = true,
         KEEP_DISTANCE = 130, ATTACK = "beam", ATTACK_COOLDOWN = 4.5,
     },
     -- Toro: corre, se frena un momento marcando la direccion y se lanza en linea recta (esquivalo de lado)
     TORO = {
         RADIUS = 11, SPEED = 35, HP = 14, DAMAGE = 2, MIN_ROUND = 4, WEIGHT = 14,
         SPRITE = "images/enemies/toro", ANIM_TIME = 0.3,
+        NO_ELITE = true,
         CHARGE = { TRIGGER = 140, WINDUP = 0.8, DASH_TIME = 0.7, DASH_SPEED = 190, REST = 1.0 },
     },
     -- Tanque: lento, muy resistente y hace el doble de dano
