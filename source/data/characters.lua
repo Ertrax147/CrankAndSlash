@@ -13,7 +13,6 @@
 --     HP_BONUS: vida maxima extra (puede ser negativa)   SPEED_MULT / DAMAGE_MULT / ENERGY_MULT: multiplican
 --     la velocidad, el dano y la energia que da cada giro de la manivela
 --     START_WEAPON: arma que gira con la que empieza (nombre en weapon_types.lua; "NONE" = ninguna, empieza solo con un arma extra)
---     START_DISCHARGE: true si empieza con la descarga de manivela (el resto la consigue como mejora)
 --     START_EXTRAS: armas extra con las que empieza, { pistol = true, whip = true, lightning = true }
 Characters = {
     GUERRERO = {
@@ -30,7 +29,7 @@ Characters = {
     },
     CIENTIFICO = {
         NAME = "Cientifico 1", SPRITE = "images/player/cientifico", BOLTS = true,
-        START_DISCHARGE = true,
+        START_EXTRAS = { lightning = true },
         CRANK_PIVOT_X = 2, CRANK_PIVOT_Y = 19, ANTENNA_X = 6, ANTENNA_Y = 4,
         WHEEL_X = 6.5, WHEEL_Y = 19,
     },

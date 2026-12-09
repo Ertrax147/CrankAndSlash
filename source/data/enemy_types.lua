@@ -16,6 +16,7 @@
 --     FAN_SPREAD) y "mixed" (alterna abanico y zona de rayo). Con las rondas atacan mas seguido (ver Difficulty).
 --   CHARGE (opcional): el enemigo corre hacia el jugador y, al estar a TRIGGER pixeles, se frena (WINDUP segundos,
 --     marca la direccion), se lanza en linea recta (DASH_SPEED durante DASH_TIME) y descansa REST segundos.
+--   NO_ELITE (opcional): true si nunca puede salir como elite (los muy rapidos)
 --   SCALE (opcional): agranda el dibujo (los jefes usan los dibujos de otros enemigos, ampliados).
 EnemyTypes = {
     FANTASMA = {
@@ -26,6 +27,7 @@ EnemyTypes = {
     MURCIELAGO = {
         RADIUS = 6, SPEED = 70, HP = 2, DAMAGE = 1, MIN_ROUND = 2, WEIGHT = 50,
         SPRITE = "images/enemies/murcielago", ANIM_TIME = 0.12,
+        NO_ELITE = true, -- muy rapido: como elite se pegaria al jugador y seria imposible de matar
     },
     -- Rapida y erratica: avanza en zigzag
     ARANA = {

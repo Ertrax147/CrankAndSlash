@@ -8,8 +8,8 @@ Enemy = {
     ELITE_MIN_LEVEL = 3,     -- desde que ronda pueden aparecer
     ELITE_CHANCE_STEP = 0.012, -- cuanto sube su probabilidad en cada ronda
     ELITE_MAX_CHANCE = 0.1,  -- y hasta donde llega (uno de cada 10 como mucho)
-    ELITE_HP_MULT = 7,       -- tienen siete veces la vida (aguantan bastante mas que uno normal)
-    ELITE_SPEED_MULT = 1.15, -- y son un poco mas rapidos
+    ELITE_HP_MULT = 5,       -- tienen cinco veces la vida (aguantan bastante mas que uno normal)
+    ELITE_SPEED_MULT = 1.0,  -- misma velocidad que uno normal (con mas, un elite rapido se pega al jugador y no se puede matar)
     ELITE_GEMS = 3,          -- sueltan 3 gemas en vez de 1
     -- Hordas: de golpe aparecen muchos enemigos juntos, en fila, desde un lado de la pantalla
     HORDE_BASE = 8,          -- cuantos en la primera horda
@@ -106,7 +106,7 @@ local function spawnOfType(def)
     activate(e, def)
     -- de vez en cuando, un enemigo normal sale elite
     local level = Difficulty.level()
-    if not def.BOSS and level >= Enemy.ELITE_MIN_LEVEL then
+    if not def.BOSS and not def.NO_ELITE and level >= Enemy.ELITE_MIN_LEVEL then
         local chance = math.min(Enemy.ELITE_MAX_CHANCE, Enemy.ELITE_CHANCE_STEP * (level - 1))
         if math.random() < chance then
             e.elite = true
