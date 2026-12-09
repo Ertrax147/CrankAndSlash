@@ -1,5 +1,5 @@
 -- Pantalla de titulo: el nombre del juego sobre el mapa que se desplaza despacio, el personaje caminando
--- y las opciones. A pasa a elegir personaje; B (solo con Config.DEBUG_MENU) abre la pantalla de pruebas.
+-- y las opciones. A pasa a elegir personaje, B abre "Como jugar" y arriba (solo con Config.DEBUG_MENU) la pantalla de pruebas.
 local gfx = playdate.graphics
 
 Title = {}
@@ -36,7 +36,10 @@ function Title.update(dt)
     if playdate.buttonJustPressed(playdate.kButtonA) then
         Sound.play("select")
         State.change("select")
-    elseif Config.DEBUG_MENU and playdate.buttonJustPressed(playdate.kButtonB) then
+    elseif playdate.buttonJustPressed(playdate.kButtonB) then
+        Sound.play("select")
+        State.change("howto")
+    elseif Config.DEBUG_MENU and playdate.buttonJustPressed(playdate.kButtonUp) then
         State.change("test_menu")
     end
 end
@@ -78,8 +81,7 @@ function Title.draw()
 
     -- opciones (parpadean)
     if math.floor(clock * 2) % 2 == 0 then
-        local prompt = "A: Jugar"
-        if Config.DEBUG_MENU then prompt = prompt .. "     B: Pruebas" end
+        local prompt = "A: Jugar     B: Como jugar"
         gfx.setColor(gfx.kColorWhite)
         local width = gfx.getTextSize(prompt)
         gfx.fillRect((Config.SCREEN_W - width) / 2 - 6, 204, width + 12, 20)
@@ -90,4 +92,5 @@ function Title.draw()
     gfx.fillRect(0, 226, Config.SCREEN_W, 14)
     gfx.setColor(gfx.kColorBlack)
     gfx.drawText("Suelo: tileset de chuckiecatt (itch.io)", 6, 225)
+    if Config.DEBUG_MENU then gfx.drawText("Arriba: pruebas", 280, 225) end
 end

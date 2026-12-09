@@ -131,10 +131,12 @@ def run(seed, debug_hitboxes):
         state = lua.eval("State.current")
         seen_states.add(state)
         menu_open = state == "game" and lua.eval("LevelMenu.isOpen()")
-        # A y B segun la pantalla: se recorren todas (titulo, elegir personaje, pruebas, partida y fin)
+        # A y B segun la pantalla: se recorren todas (titulo, como jugar, elegir personaje, pruebas, partida y fin)
         press_a = press_b = False
         if state == "title":
             press_a, press_b = rnd.random() < 0.06, rnd.random() < 0.03
+        elif state == "howto":
+            press_a = rnd.random() < 0.1
         elif state == "select":
             press_a, press_b = rnd.random() < 0.15, rnd.random() < 0.02
         elif state == "test_menu":
