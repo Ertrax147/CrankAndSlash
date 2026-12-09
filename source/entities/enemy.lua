@@ -268,11 +268,16 @@ function Enemy.update(dt)
                 if e.attackTimer <= 0 then
                     local screenX, screenY = Camera.toScreen(e.x, e.y)
                     if screenX > 0 and screenX < Config.SCREEN_W and screenY > 0 and screenY < Config.SCREEN_H then
-                        e.attackTimer = e.def.ATTACK_COOLDOWN
+                        e.attackTimer = e.def.ATTACK_COOLDOWN / Difficulty.attackSpeedMult() -- mas seguido en rondas altas
                         e.attackCount = e.attackCount + 1
                         local kind = e.def.ATTACK
                         if kind == "mixed" then kind = (e.attackCount % 2 == 1) and "fan" or "bolt" end
-                        if kind == "shoot" then EnemyAttacks.shoot(e.x, e.y)
+                        if kind == "shoot" then EnemyAttacks.fan(e.x, e.y, Difficulty.shotCount(), 0.3)
+                        elseif kind == "beam" then
+                            local count = Difficulty.beamCount()
+                            for k = 1, count do
+                                EnemyAttacks.beam(e.x, e.y, (k - (count + 1) / 2) * 0.5)
+                            end
                         elseif kind == "fan" then EnemyAttacks.fan(e.x, e.y, e.def.FAN_COUNT, e.def.FAN_SPREAD)
                         else
                             EnemyAttacks.bolt()
