@@ -131,6 +131,13 @@ Upgrades.LIST = {
         available = function() return Lightning.unlocked and Lightning.level < Lightning.MAX_LEVEL end,
     },
     {
+        name = "Descarga",
+        icon = "images/icons/descarga",
+        text = "B con la energia llena: onda que golpea y empuja (espera 12 s)",
+        apply = function() Discharge.unlocked = true end,
+        available = function() return not Discharge.unlocked end,
+    },
+    {
         name = "Escudo",
         icon = "images/icons/escudo",
         text = "Bloquea un golpe y se recarga solo",

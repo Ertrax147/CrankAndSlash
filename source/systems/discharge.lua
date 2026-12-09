@@ -4,6 +4,8 @@
 local gfx = playdate.graphics
 
 Discharge = {
+    COOLDOWN = 12,      -- segundos de espera entre una descarga y la siguiente
+    startUnlocked = false, -- si la partida empieza con la descarga (normalmente es una mejora que se elige)
     MIN_RATIO = 0.95,   -- energia minima (0 a 1) para poder soltarla
     RADIUS = 100,       -- hasta donde llega la onda (pixeles)
     DAMAGE = 6,         -- vida que le quita a cada enemigo (se multiplica por Stats.damageMult)
@@ -16,19 +18,22 @@ Discharge = {
 }
 
 function Discharge.reset()
+    Discharge.unlocked = Discharge.startUnlocked -- true cuando el jugador ya tiene la mejora "Descarga"
+    Discharge.cooldown = 0 -- segundos que faltan para poder usarla otra vez
     Discharge.timer = 0    -- tiempo que le queda al dibujo de la onda (0 = no se ve)
     Discharge.count = 0    -- cuantas descargas van; da forma distinta a los rayos de cada una
 end
 
 -- true si hay energia suficiente para soltarla (el HUD lo usa para avisar)
 function Discharge.ready()
-    return Energy.ratio() >= Discharge.MIN_RATIO
+    return Discharge.unlocked and Discharge.cooldown <= 0 and Energy.ratio() >= Discharge.MIN_RATIO
 end
 
 -- Suelta la descarga: golpea y empuja a los enemigos dentro del radio, vacia la energia y da un
 -- instante de proteccion.
 local function release()
     Energy.value = 0
+    Discharge.cooldown = Discharge.COOLDOWN
     Discharge.timer = Discharge.TIME
     Discharge.count = Discharge.count + 1
     Sound.play("discharge")
@@ -59,6 +64,7 @@ end
 
 function Discharge.update(dt)
     if Discharge.timer > 0 then Discharge.timer = math.max(0, Discharge.timer - dt) end
+    if Discharge.cooldown > 0 then Discharge.cooldown = math.max(0, Discharge.cooldown - dt) end
     if Discharge.ready() and playdate.buttonJustPressed(playdate.kButtonB) then
         release()
     end

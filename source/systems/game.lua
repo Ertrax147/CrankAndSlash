@@ -19,6 +19,7 @@ function Game.setDefaults()
     Ranged.startUnlocked = false
     Whip.startUnlocked = false
     Lightning.startUnlocked = false
+    Discharge.startUnlocked = false
     Effects.startEnabled = true
     Whip.aimMode = "NEAREST"
     Whip.drawStyle = "BRAID"
@@ -97,7 +98,7 @@ function Game.update(dt)
         Spawner.newRound()
         local roundText = "Ronda " .. Round.number
         if Difficulty.isBossRound() then
-            roundText = roundText .. " - JEFE!"
+            roundText = roundText .. " - JEFE: " .. Enemy.bossDef().NAME
             Sound.play("boss")
         end
         Notices.show("round", roundText)

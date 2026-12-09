@@ -131,10 +131,12 @@ def run(seed, debug_hitboxes):
         state = lua.eval("State.current")
         seen_states.add(state)
         menu_open = state == "game" and lua.eval("LevelMenu.isOpen()")
-        # A y B segun la pantalla: se recorren todas (titulo, elegir personaje, pruebas, partida y fin)
+        # A y B segun la pantalla: se recorren todas (titulo, como jugar, elegir personaje, pruebas, partida y fin)
         press_a = press_b = False
         if state == "title":
             press_a, press_b = rnd.random() < 0.06, rnd.random() < 0.03
+        elif state == "howto":
+            press_a = rnd.random() < 0.1
         elif state == "select":
             press_a, press_b = rnd.random() < 0.15, rnd.random() < 0.02
         elif state == "test_menu":
@@ -151,7 +153,8 @@ def run(seed, debug_hitboxes):
 
         # cambia de personaje jugable cada tanto, para probar los dibujos y datos de todos
         if frame % 500 == 0:
-            lua.execute(f"Player.setCharacter(Characters.LIST[({frame // 500} + {seed}) % #Characters.LIST + 1])")
+            lua.execute(f"Player.setCharacter(Characters.ALL[({frame // 500} + {seed}) % #Characters.ALL + 1])")
+            lua.execute("Discharge.unlocked = true")  # la descarga es una mejora: aqui se fuerza para probarla
             lua.execute(f"Whip.unlocked = {'true' if (frame // 500) % 2 == 0 else 'false'}")  # latigo encendido y apagado
             lua.execute(f"Lightning.unlocked = {'true' if (frame // 500) % 3 != 1 else 'false'}")  # rayo encendido y apagado
             lua.execute(f'Lightning.style = "{("BRANCHES", "SIMPLE")[(frame // 500 + seed) % 2]}"')  # estilo del rayo

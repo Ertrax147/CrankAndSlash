@@ -5,7 +5,7 @@
 local gfx = playdate.graphics
 
 Weapon = {
-    MAX = 4, -- cuantas armas que giran puede tener el jugador a la vez (cada enemigo lleva un temporizador de golpe por arma)
+    MAX = 3, -- cuantas armas que giran puede tener el jugador a la vez (cada enemigo lleva un temporizador de golpe por arma)
 }
 
 -- Dibujo de cada tipo de arma, cargado una sola vez: images["ESPADA_LARGA"], etc.
@@ -52,7 +52,8 @@ Weapon.startingType = "ESPADA_LARGA" -- arma con la que empieza cada partida (la
 
 -- Reinicia la lista de armas del jugador a su estado inicial
 function Weapon.reset()
-    Weapon.list = { newWeapon(Weapon.startingType, 0, 1) }
+    -- "NONE": el personaje no empieza con ningun arma que gira (solo con una extra, como el latigo)
+    Weapon.list = Weapon.startingType == "NONE" and {} or { newWeapon(Weapon.startingType, 0, 1) }
 end
 
 -- true si el jugador ya tiene un arma de ese tipo

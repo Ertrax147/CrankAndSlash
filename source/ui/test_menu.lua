@@ -26,8 +26,8 @@ end
 
 -- Opciones de personaje: una por cada uno de Characters.LIST
 local characterOptions = {}
-for i = 1, #Characters.LIST do
-    characterOptions[i] = { text = Characters.LIST[i].NAME, value = Characters.LIST[i] }
+for i = 1, #Characters.ALL do
+    characterOptions[i] = { text = Characters.ALL[i].NAME, value = Characters.ALL[i] }
 end
 
 rows[1] = {
@@ -45,6 +45,7 @@ rows[3] = {
 rows[4] = {
     label = "Arma", index = 1,
     options = {
+        { text = "Ninguna", value = "NONE" },
         { text = "Espada larga", value = "ESPADA_LARGA" },
         { text = "Maza", value = "MAZA" },
         { text = "Mandoble", value = "MANDOBLE" },

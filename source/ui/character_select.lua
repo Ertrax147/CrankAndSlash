@@ -34,11 +34,12 @@ local function describe(character)
         "Vida: " .. (Player.MAX_HP + (character.HP_BONUS or 0)),
         "Velocidad: " .. math.floor((character.SPEED_MULT or 1) * 100 + 0.5) .. "%",
     }
-    lines[#lines + 1] = "Arma: " .. WeaponTypes[character.START_WEAPON or "ESPADA_LARGA"].NAME
+    local startWeapon = character.START_WEAPON or "ESPADA_LARGA"
+    if startWeapon ~= "NONE" then lines[#lines + 1] = "Arma: " .. WeaponTypes[startWeapon].NAME end
     local extras = character.START_EXTRAS or {}
-    if extras.pistol then lines[#lines + 1] = "Extra: pistola" end
-    if extras.whip then lines[#lines + 1] = "Extra: latigo" end
-    if extras.lightning then lines[#lines + 1] = "Extra: rayo" end
+    if extras.pistol then lines[#lines + 1] = "Arma: pistola" end
+    if extras.whip then lines[#lines + 1] = "Arma: latigo" end
+    if extras.lightning then lines[#lines + 1] = "Arma: rayo" end
     if character.DAMAGE_MULT then lines[#lines + 1] = "Dano: +" .. math.floor((character.DAMAGE_MULT - 1) * 100 + 0.5) .. "%" end
     if character.ENERGY_MULT then lines[#lines + 1] = "Energia: +" .. math.floor((character.ENERGY_MULT - 1) * 100 + 0.5) .. "%" end
     return lines

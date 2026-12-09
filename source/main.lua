@@ -38,11 +38,13 @@ import "ui/notices"
 import "ui/level_menu"
 import "ui/test_menu"
 import "ui/title"
+import "ui/how_to_play"
 import "ui/character_select"
 import "ui/end_screen"
 
 -- Los estados de la maquina de estados (ver systems/state.lua)
 State.register("title", Title)
+State.register("howto", HowToPlay)
 State.register("select", CharacterSelect)
 State.register("test_menu", TestMenu)
 State.register("game", Game)
