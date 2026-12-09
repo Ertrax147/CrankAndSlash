@@ -5,7 +5,7 @@
 Difficulty = {
     SPAWN_STEP = 0.07,         -- cuantos segundos baja el intervalo entre apariciones en cada nivel
     MIN_SPAWN_INTERVAL = 0.3,  -- el intervalo nunca baja de esto
-    HP_STEP = 0.12,            -- cuanta vida extra tienen los enemigos en cada nivel (0.12 = +12%)
+    HP_STEP = 0.18,            -- cuanta vida extra tienen los enemigos en cada nivel (0.18 = +18%)
     BOSS_EVERY = 5,            -- llega un jefe en cada nivel multiplo de este numero
 }
 
