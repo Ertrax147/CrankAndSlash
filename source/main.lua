@@ -98,7 +98,7 @@ function playdate.update()
         Enemy.update(dt)
         Projectile.update(dt)
         Combat.update()
-        Gems.update()
+        Gems.update(dt)
         Effects.update(dt)
 
         LevelMenu.detectLevelUp()
