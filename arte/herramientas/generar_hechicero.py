@@ -259,7 +259,14 @@ def hechicero_i(f):
     return compose([(I_SKIRT, 0, 19), (I_TOP, 0, f), (I_STAFF, 14, 7), (I_SKULL[f], 13, 2)])
 
 
-VARIANTS = [('f', hechicero_f), ('g', hechicero_g), ('h', hechicero_h), ('i', hechicero_i)]
+# ---------------------------------------------------------------------------------------------
+# HF: el H (enojado, con el orbe flotando en la mano) pero con el baston del F (orbe en la punta que se
+# enciende en el 2do cuadro). "HF" es la que se eligio para el juego.
+def hechicero_hf(f):
+    return compose([(H_SKIRT, 0, 21), (H_TOP, 0, f), (F_STAFF, 14, 7), (F_ORB[f], 13, 2), (H_ORB[f], 0, 10 - f)])
+
+
+VARIANTS = [('f', hechicero_f), ('g', hechicero_g), ('h', hechicero_h), ('i', hechicero_i), ('hf', hechicero_hf)]
 
 if __name__ == '__main__':
     Z = 4                                   # aumento de la vista previa
