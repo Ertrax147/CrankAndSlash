@@ -49,7 +49,7 @@ EnemyTypes = {
     },
     -- Toro: corre, se frena un momento marcando la direccion y se lanza en linea recta (esquivalo de lado)
     TORO = {
-        RADIUS = 11, SPEED = 35, HP = 14, DAMAGE = 2, MIN_ROUND = 4, WEIGHT = 14,
+        RADIUS = 11, SPEED = 35, HP = 9, DAMAGE = 2, MIN_ROUND = 4, WEIGHT = 14,
         SPRITE = "images/enemies/toro", ANIM_TIME = 0.3,
         CHARGE = { TRIGGER = 140, WINDUP = 0.8, DASH_TIME = 0.7, DASH_SPEED = 190, REST = 1.0 },
     },

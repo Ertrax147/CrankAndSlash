@@ -119,6 +119,11 @@ rows[13] = {
     options = { { text = "Si", value = true }, { text = "No", value = false } },
     apply = function(enabled) Sound.enabled = enabled end,
 }
+rows[14] = {
+    label = "Vida", index = 1,
+    options = { { text = "Normal", value = 0 }, { text = "10", value = 10 } },
+    apply = function(hp) Stats.testHp = hp end, -- 10 = empieza con 10 de vida maxima (para probar sin morir)
+}
 local cursor = 1 -- fila seleccionada
 local scroll = 0 -- cuantas filas de arriba estan escondidas (la lista se desplaza si hay mas de VISIBLE_ROWS)
 
