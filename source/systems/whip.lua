@@ -4,9 +4,9 @@
 local gfx = playdate.graphics
 
 Whip = {
-    BASE_COOLDOWN = 1.6,  -- segundos entre golpes sin energia
-    MIN_COOLDOWN = 0.6,   -- segundos entre golpes con energia llena
-    SWING_TIME = 0.25,    -- cuanto dura un golpe (se estira y se retrae)
+    BASE_COOLDOWN = 2.0,  -- segundos entre golpes sin energia
+    MIN_COOLDOWN = 1.0,   -- segundos entre golpes con energia llena (con 0.6 estaba casi siempre en el aire)
+    SWING_TIME = 0.4,     -- cuanto dura un golpe (se estira y se retrae); con 0.25 casi no se veia la animacion
     LENGTH = 70,          -- alcance maximo en pixeles (la mejora "Alcance" lo aumenta)
     SWEEP_DEGREES = 40,   -- cuanto baja la punta durante el golpe (de arriba hacia abajo)
     BEND = 6,             -- cuanto se curva el cuerpo del latigo hacia arriba, en pixeles
