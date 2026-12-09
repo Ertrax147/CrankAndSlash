@@ -121,9 +121,10 @@ rows[13] = {
 }
 rows[14] = {
     label = "Vida", index = 1,
-    options = { { text = "Normal", value = 0 }, { text = "10", value = 10 } },
-    apply = function(hp) Stats.testHp = hp end, -- 10 = empieza con 10 de vida maxima (para probar sin morir)
+    options = numberOptions({ 0, 5, 6, 7, 8, 9, 10 }),
+    apply = function(hp) Stats.testHp = hp end, -- fija la vida maxima con la que empieza (para probar sin morir)
 }
+rows[14].options[1].text = "Normal" -- el 0 significa la vida normal del personaje
 local cursor = 1 -- fila seleccionada
 local scroll = 0 -- cuantas filas de arriba estan escondidas (la lista se desplaza si hay mas de VISIBLE_ROWS)
 
