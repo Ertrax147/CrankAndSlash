@@ -19,16 +19,28 @@ def shade(img, fn):
 def shift(img, dx, dy):
     o=Image.new('RGBA',img.size,T); o.alpha_composite(img,(dx,dy)) if dx>=0 and dy>=0 else o.paste(img,(dx,dy)); return o
 
-# ---------- fantasma (2 cuadros: sube y baja 1 px, y la orilla cambia)
+def mirror_left(img):
+    """Copia la mitad izquierda del dibujo, reflejada, sobre la derecha: asi queda simetrico exacto."""
+    left = img.crop((0, 0, (img.width + 1) // 2, img.height))
+    flipped = left.transpose(Image.FLIP_LEFT_RIGHT)
+    img.paste(flipped, (img.width - left.width, 0), flipped)
+    return img
+def px(img, points, color):
+    """Pinta pixeles sueltos y tambien su reflejo al otro lado."""
+    for (x, y) in points:
+        img.putpixel((x, y), color); img.putpixel((img.width - 1 - x, y), color)
+
+# ---------- fantasma (2 cuadros: sube y baja 1 px, y la orilla cambia). Blanco y enojado: ojos
+# inclinados y boca en zigzag. (El primero tenia ojos cuadrados y un sombreado tramado que de cerca
+# se veia como ruido.)
 def ghost(f):
     s=Image.new('RGBA',(17,20),T); d=ImageDraw.Draw(s)
     dy = 0 if f==0 else 1
     bumps = [('e',(1,13+dy,5,18+dy)),('e',(6,13+dy,10,18+dy)),('e',(11,13+dy,15,18+dy))] if f==0 else \
             [('e',(1,14,5,19)),('e',(6,13,10,18)),('e',(11,14,15,19))]
     blob(d,[('e',(1,dy,15,13+dy)),('r',(1,7+dy,15,16+dy))]+bumps)
-    d.rectangle((4,6+dy,5,8+dy),fill=B); d.rectangle((10,6+dy,11,8+dy),fill=B)
-    d.rectangle((7,10+dy,8,12+dy),fill=B)
-    shade(s, lambda x,y: x>=10 and y>=9+dy)
+    px(s,[(4,5+dy),(4,6+dy),(5,6+dy),(4,7+dy),(5,7+dy),(6,7+dy),(5,8+dy),(6,8+dy)],B)   # ojos inclinados
+    px(s,[(5,12+dy),(6,11+dy),(7,12+dy),(8,11+dy)],B)                                   # boca en zigzag
     return s
 # ---------- murcielago (2 cuadros: alas arriba / abajo)
 def bat(f):
@@ -43,20 +55,26 @@ def bat(f):
     d.polygon([(7,4),(7,0),(9,3)],fill=B); d.polygon([(12,4),(12,0),(10,3)],fill=B)
     s.putpixel((8,6),Wh); s.putpixel((11,6),Wh)
     return s
-# ---------- oso (2 cuadros: rebota 1 px)
+# ---------- oso (2 cuadros: rebota 1 px: la cabeza baja y los brazos suben). De cuerpo entero, con la
+# cabeza grande para que la cara se lea: cejas enojadas, hocico y garras. Cada parte es blanca con
+# contorno negro y se dibuja encima de la anterior. Se dibuja la mitad izquierda y se refleja.
 def bear(f):
-    s=Image.new('RGBA',(24,24),T); d=ImageDraw.Draw(s)
+    s=Image.new('RGBA',(24,28),T); d=ImageDraw.Draw(s)
     dy = 0 if f==0 else 1
-    blob(d,[('e',(3,0+dy,8,5+dy)),('e',(15,0+dy,20,5+dy)),('e',(2,2+dy,21,13+dy)),('e',(4,11,19,22)),
-            ('e',(0,12-dy,5,20-dy)),('e',(18,12-dy,23,20-dy))])
-    d.rectangle((7,6+dy,8,7+dy),fill=B); d.rectangle((15,6+dy,16,7+dy),fill=B)       # ojos
-    d.ellipse((8,8+dy,15,12+dy),fill=Wh,outline=B)                                   # hocico
-    d.rectangle((11,9+dy,12,9+dy),fill=B)                                            # nariz
-    d.line([(11,10+dy),(11,11+dy)],fill=B)
-    d.ellipse((8,14,15,20),outline=B)                                                # panza
-    for x in (1,3): d.point((x,19-dy),fill=B)
-    for x in (20,22): d.point((x,19-dy),fill=B)                                      # garras
-    shade(s, lambda x,y: x>=15 and y>=13)
+    part = lambda box: d.ellipse(box,fill=Wh,outline=B)
+    part((4,22,10,27))                               # pata
+    part((0,14-dy,6,23-dy))                          # brazo
+    part((3,13,20,26))                               # cuerpo
+    part((2,0+dy,8,6+dy)); d.ellipse((4,2+dy,6,4+dy),fill=B)   # oreja y su interior
+    part((2,2+dy,21,16+dy))                          # cabeza
+    part((8,8+dy,15,15+dy))                          # hocico
+    d.ellipse((8,18,15,25),outline=B)                # panza
+    mirror_left(s)
+    px(s,[(6,7+dy),(7,7+dy),(6,8+dy),(7,8+dy)],B)    # ojos
+    px(s,[(4,4+dy),(5,4+dy),(6,5+dy),(7,5+dy)],B)    # cejas enojadas
+    px(s,[(10,9+dy),(11,9+dy),(11,10+dy)],B)         # nariz
+    px(s,[(11,12+dy),(10,13+dy),(9,13+dy)],B)        # boca
+    px(s,[(1,22-dy),(2,23-dy),(4,23-dy)],B)          # garras
     return s
 # ---------- golem (2 cuadros: brazos suben / bajan)
 def golem(f):
@@ -69,29 +87,37 @@ def golem(f):
     d.point((15,9),fill=B); d.point((8,14),fill=B)
     shade(s, lambda x,y: x>=12 and 8<=y<=19)
     return s
-# ---------- arana (2 cuadros: las patas cambian de posicion)
+# ---------- arana (2 cuadros: las rodillas suben y bajan). Patas largas y finas, con las rodillas
+# arriba, y cuerpo chico. Se dibuja la mitad izquierda y se refleja.
 def spider(f):
     s=Image.new('RGBA',(22,17),T); d=ImageDraw.Draw(s)
     k = 0 if f==0 else 1
-    legs=[[(8,6),(4,2+k),(1,5)],[(8,7),(3,6-k),(0,9)],[(8,9),(3,11+k),(1,14)],[(9,10),(6,14-k),(4,16)]]
-    for leg in legs:
-        d.line(leg,fill=B); d.line([(21-x,y) for x,y in leg],fill=B)
-    d.ellipse((6,6,15,14),fill=B)                    # abdomen
-    d.ellipse((8,3,13,8),fill=B)                     # cabeza
-    for p in [(9,5),(12,5)]: s.putpixel(p,Wh)        # ojos
-    s.putpixel((10,10),Wh); s.putpixel((11,10),Wh); s.putpixel((10,11),Wh); s.putpixel((11,11),Wh)  # marca blanca
+    legs=[[(9,8),(5,1+k),(1,8)],[(9,9),(4,4-k),(0,11)],[(9,10),(4,9+k),(1,15)],[(9,11),(6,12-k),(5,16)]]
+    for leg in legs: d.line(leg,fill=B)
+    d.ellipse((7,7,14,12),fill=B)                    # abdomen
+    d.ellipse((8,4,13,8),fill=B)                     # cabeza
+    mirror_left(s)
+    px(s,[(9,6)],Wh)                                 # ojos
     return s
 
-# ---------- jefe: el murcielago agrandado al doble, con colmillos (2 cuadros: alas arriba / abajo)
+# ---------- jefe: un murcielago grande dibujado a su tamano (2 cuadros: alas arriba / abajo). Alas
+# anchas con festones y una garra en el borde, orejas redondas grandes, ojos inclinados y colmillos.
+# (Antes era el murcielago comun agrandado al doble.) Se dibuja la mitad izquierda y se refleja.
 def boss(f):
-    small = bat(f)
-    big = small.resize((small.width*2, small.height*2), Image.NEAREST)
-    d = ImageDraw.Draw(big)
-    for x in (17, 21):                       # colmillos blancos bajo los ojos
-        d.rectangle((x, 17, x+1, 20), fill=Wh)
-    for x in (16, 22):                       # ojos mas grandes
-        d.rectangle((x, 11, x+1, 13), fill=Wh)
-    return big
+    s=Image.new('RGBA',(40,28),T); d=ImageDraw.Draw(s)
+    if f==0:   # alas arriba
+        wing=[(17,12),(8,6),(6,2),(5,7),(0,9),(2,18),(5,14),(8,21),(11,16),(14,23),(17,19)]
+    else:      # alas abajo
+        wing=[(17,12),(9,10),(6,7),(6,11),(0,14),(3,24),(6,19),(9,26),(12,20),(15,27),(17,21)]
+    d.polygon(wing,fill=B)
+    d.ellipse((12,0,17,8),fill=B)                    # oreja
+    d.ellipse((14,5,25,16),fill=B)                   # cabeza
+    d.ellipse((15,10,24,25),fill=B)                  # cuerpo
+    mirror_left(s)
+    px(s,[(14,3),(14,4),(15,4)],Wh)                                   # interior de la oreja
+    px(s,[(16,9),(17,9),(16,10),(17,10),(15,9)],Wh)                   # ojos inclinados
+    px(s,[(17,13),(18,13),(17,14),(17,15)],Wh)                        # boca y colmillos
+    return s
 
 designs=[("fantasma",ghost),("murcielago",bat),("oso",bear),("golem",golem),("arana",spider),("jefe",boss)]
 rows=[]
