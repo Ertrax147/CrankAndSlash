@@ -117,6 +117,7 @@ function playdate.update()
     Projectile.draw()
     Effects.draw()
     Player.draw()
+    Ranged.draw()
     Lightning.draw()
     if Config.DEBUG_HITBOXES then DebugDraw.hitboxes() end
     Hud.draw()

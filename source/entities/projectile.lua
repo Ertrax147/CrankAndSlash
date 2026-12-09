@@ -7,6 +7,9 @@ Projectile = {
     SPEED = 220, -- pixeles por segundo
     DAMAGE = 1,
     POOL_SIZE = 20,
+    BULLET_FRONT = 3,  -- cuanto sobresale la bala hacia adelante de su centro (pixeles)
+    BULLET_BACK = 4,   -- y hacia atras
+    TRAIL_LENGTH = 9,  -- largo de la estela que deja detras
 }
 
 local function newProjectileObject()
@@ -54,14 +57,33 @@ function Projectile.update(dt)
     end
 end
 
+-- Dibuja cada bala como un trazo corto y grueso que apunta hacia donde viaja (con borde blanco, para
+-- que se vea sobre cualquier fondo) y, detras, una estela fina. La colision sigue siendo un circulo
+-- de radio RADIUS en (p.x, p.y), que queda en el cuerpo de la bala.
 function Projectile.draw()
-    gfx.setColor(gfx.kColorBlack)
     local items = Projectile.pool.items
     for i = 1, #items do
         local p = items[i]
         if p.active then
             local screenX, screenY = Camera.toScreen(p.x, p.y)
-            gfx.fillCircleAtPoint(screenX, screenY, Projectile.RADIUS)
+            local headX = screenX + p.dx * Projectile.BULLET_FRONT
+            local headY = screenY + p.dy * Projectile.BULLET_FRONT
+            local tailX = screenX - p.dx * Projectile.BULLET_BACK
+            local tailY = screenY - p.dy * Projectile.BULLET_BACK
+            local trailX = tailX - p.dx * Projectile.TRAIL_LENGTH
+            local trailY = tailY - p.dy * Projectile.TRAIL_LENGTH
+            -- borde blanco de todo (bala y estela), y encima lo negro
+            gfx.setColor(gfx.kColorWhite)
+            gfx.setLineWidth(5)
+            gfx.drawLine(tailX, tailY, headX, headY)
+            gfx.setLineWidth(3)
+            gfx.drawLine(trailX, trailY, tailX, tailY)
+            gfx.setColor(gfx.kColorBlack)
+            gfx.setLineWidth(3)
+            gfx.drawLine(tailX, tailY, headX, headY)
+            gfx.setLineWidth(1)
+            gfx.drawLine(trailX, trailY, tailX, tailY)
         end
     end
+    gfx.setLineWidth(1)
 end

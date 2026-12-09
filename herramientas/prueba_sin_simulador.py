@@ -6,6 +6,7 @@
 #
 # Uso, desde la raiz del repositorio:   python herramientas/prueba_sin_simulador.py
 # Necesita:                              pip install lupa
+import glob
 import os
 import random
 import sys
@@ -38,6 +39,17 @@ gfx.image = {
         if python_file_exists(path) then return setmetatable({}, Image) end
         Harness.missing[#Harness.missing + 1] = path
         return nil -- igual que el Playdate real cuando falta una imagen
+    end,
+}
+
+-- tabla de imagenes: en disco es un solo archivo "nombre-table-ancho-alto.png"
+gfx.imagetable = {
+    new = function(path)
+        if python_table_exists(path) then
+            return { getImage = function() return setmetatable({}, Image) end, getLength = function() return 1 end }
+        end
+        Harness.missing[#Harness.missing + 1] = path .. "-table-*"
+        return nil -- igual que el Playdate real cuando falta
     end,
 }
 
@@ -77,6 +89,7 @@ end
 def make_runtime(seed):
     lua = LuaRuntime(unpack_returned_tuples=True)
     lua.globals().python_file_exists = lambda path: os.path.exists(f"{SOURCE}/{path}.png")
+    lua.globals().python_table_exists = lambda path: bool(glob.glob(f"{SOURCE}/{path}-table-*.png"))
     lua.globals().SOURCE_DIR = SOURCE
     lua.execute(LUA_STUBS)
     lua.execute(f"math.randomseed({seed})")
