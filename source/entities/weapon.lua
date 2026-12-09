@@ -4,7 +4,9 @@
 -- Cada arma tiene su zona de dano en w.hits: una lista de circulos {x, y, r} que se mueven con ella.
 local gfx = playdate.graphics
 
-Weapon = {}
+Weapon = {
+    MAX = 4, -- cuantas armas que giran puede tener el jugador a la vez (cada enemigo lleva un temporizador de golpe por arma)
+}
 
 -- Dibujo de cada tipo de arma, cargado una sola vez: images["ESPADA_LARGA"], etc.
 local images = {}
@@ -34,11 +36,11 @@ local function place(w)
 end
 
 -- Crea una tabla de arma nueva a partir de su tipo (ej: "ESPADA_LARGA"), buscando
--- los valores en WeaponTypes. Cada arma tiene su propia posicion y angulo,
--- para que en el futuro puedan girar varias armas al mismo tiempo.
-local function newWeapon(typeName, startAngle)
+-- los valores en WeaponTypes. Cada arma tiene su propia posicion y angulo, y un "id" (1 a Weapon.MAX)
+-- con el que cada enemigo recuerda cuanto falta para que ESA arma pueda volver a golpearlo.
+local function newWeapon(typeName, startAngle, id)
     local def = WeaponTypes[typeName]
-    local w = { type = typeName, def = def, angle = startAngle or 0, x = 0, y = 0, hits = {} }
+    local w = { type = typeName, def = def, id = id or 1, angle = startAngle or 0, x = 0, y = 0, hits = {} }
     for k = 1, #def.HITBOXES do
         w.hits[k] = { x = 0, y = 0, r = def.HITBOXES[k].radius }
     end
@@ -50,7 +52,27 @@ Weapon.startingType = "ESPADA_LARGA" -- arma con la que empieza cada partida (la
 
 -- Reinicia la lista de armas del jugador a su estado inicial
 function Weapon.reset()
-    Weapon.list = { newWeapon(Weapon.startingType) }
+    Weapon.list = { newWeapon(Weapon.startingType, 0, 1) }
+end
+
+-- true si el jugador ya tiene un arma de ese tipo
+function Weapon.owns(typeName)
+    for i = 1, #Weapon.list do
+        if Weapon.list[i].type == typeName then return true end
+    end
+    return false
+end
+
+-- true si se puede sumar un arma de ese tipo (no la tiene y quedan lugares)
+function Weapon.canAdd(typeName)
+    return not Weapon.owns(typeName) and #Weapon.list < Weapon.MAX
+end
+
+-- Suma un arma que gira. Empieza en el lado opuesto a la primera, para que no vayan juntas.
+function Weapon.add(typeName)
+    if not Weapon.canAdd(typeName) then return end
+    local firstAngle = Weapon.list[1] and Weapon.list[1].angle or 0
+    Weapon.list[#Weapon.list + 1] = newWeapon(typeName, (firstAngle + 180) % 360, #Weapon.list + 1)
 end
 
 -- Actualiza la posicion de cada arma: gira alrededor del personaje,

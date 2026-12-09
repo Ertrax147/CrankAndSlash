@@ -10,7 +10,8 @@ Lightning = {
     RETRY_COOLDOWN = 0.2, -- si no hay enemigos al alcance, vuelve a mirar pronto
     RANGE = 100,         -- distancia maxima a la que elige enemigos (pixeles)
     DAMAGE = 3,          -- vida que le quita a cada enemigo (pocos rayos, pero que se sientan)
-    MAX_TARGETS = 1,     -- enemigos a la vez (con 1, la energia solo hace los rayos mas seguidos)
+    MAX_LEVEL = 3,       -- nivel maximo (las mejoras "Rayo +" lo suben)
+    LEVEL_SPEEDUP = 0.2, -- cuanto mas seguidos caen los rayos en cada nivel (+20%)
     FLASH_TIME = 0.25,   -- cuanto se ve cada rayo en pantalla
     SEGMENTS = 8,        -- tramos del zigzag
     JITTER = 9,          -- cuanto se desvia cada quiebre hacia los lados (pixeles)
@@ -35,6 +36,7 @@ Lightning.style = "BRANCHES"
 
 function Lightning.reset()
     Lightning.unlocked = Lightning.startUnlocked
+    Lightning.level = 1 -- sube con la mejora "Rayo +": cae sobre tantos enemigos a la vez como su nivel
     Lightning.cooldown = 0
     Lightning.flash = 0      -- tiempo que le queda al rayo en pantalla (0 = no se ve)
     Lightning.strikeId = 0   -- numero del ultimo rayo; da forma distinta al zigzag de cada uno
@@ -49,10 +51,11 @@ local function noise(a, b, c)
     return v - math.floor(v)
 end
 
--- Cuantos enemigos golpea el rayo segun la energia: 1 sin energia, MAX_TARGETS con la energia llena
+-- Cuantos enemigos golpea el rayo: tantos como su nivel (1 a 3). Con la energia llena los alcanza todos;
+-- con menos energia, algunos menos.
 local function targetsForEnergy()
-    local count = 1 + math.floor(Energy.ratio() * (Lightning.MAX_TARGETS - 1) + 0.5)
-    return math.min(count, Lightning.MAX_TARGETS)
+    local count = 1 + math.floor(Energy.ratio() * (Lightning.level - 1) + 0.5)
+    return math.min(count, Lightning.level)
 end
 
 -- true si el enemigo e ya esta en la lista picked (los primeros "count" elementos)
@@ -101,6 +104,7 @@ local function strike()
     end
 
     Lightning.strikeId = Lightning.strikeId + 1
+    Sound.play("lightning")
     Lightning.flash = Lightning.FLASH_TIME
     Lightning.targetCount = count
     for i = 1, count do
@@ -113,7 +117,8 @@ local function strike()
     end
     for i = 1, count do picked[i] = nil end -- no dejar enemigos guardados de un rayo a otro
     -- igual que Ranged.update: mas energia, menos espera entre rayos
-    Lightning.cooldown = Lightning.BASE_COOLDOWN - (Lightning.BASE_COOLDOWN - Lightning.MIN_COOLDOWN) * Energy.ratio()
+    Lightning.cooldown = (Lightning.BASE_COOLDOWN - (Lightning.BASE_COOLDOWN - Lightning.MIN_COOLDOWN) * Energy.ratio())
+        / (1 + Lightning.LEVEL_SPEEDUP * (Lightning.level - 1))
 end
 
 function Lightning.update(dt)

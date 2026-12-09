@@ -74,6 +74,18 @@ Reglas para ti (Claude Code):
 
 ---
 
+## Novedades de la rama `feature/rf-22-avance-grande`
+
+- **Maquina de estados** (`systems/state.lua`): estados `title`, `select`, `test_menu`, `game`, `end`, registrados en `main.lua`. `systems/game.lua` es la partida (`Game.start/update/draw/finish/continue`); `main.lua` ya solo conecta y llama a `State`.
+- **Pantallas** (`ui/`): `title` (titulo, credito de chuckiecatt, mejor record), `character_select` (7 personajes con vida, velocidad y arma propias, ver `data/characters.lua`), `end_screen` (resumen; victoria al terminar la ronda `Config.WIN_ROUND` = 10, con opcion de seguir en modo infinito).
+- **Guardado** (`systems/save.lua`): mejor ronda, bajas, nivel y victorias con `playdate.datastore`.
+- **Descarga de manivela** (`systems/discharge.lua`): con la energia llena, B vacia la energia y golpea y empuja a los enemigos cercanos.
+- **Sonido** (`systems/sound.lua`): sintetizador con 3 voces y una cola de notas; `Sound.play("nombre")`.
+- **Armas**: hasta `Weapon.MAX` = 4 armas que giran a la vez (cada enemigo lleva un temporizador de golpe por arma, `e.hitTimers`); mejoras para conseguir espada, maza y mandoble, "Acero", y niveles de pistola, latigo y rayo ("Pistola +", "Latigo +", "Rayo +").
+- **Enemigos**: elites (anillo, triple vida, 3 gemas), hordas de murcielagos cada 40 s (`Enemy.spawnHorde`) y corazones que curan 1 de vida (comparten pool con las gemas, `Gems.spawnHeart`).
+- **Menu del sistema** de Playdate: "Titulo" y "Sonido".
+- La prueba `herramientas/prueba_sin_simulador.py` ahora recorre las pantallas (titulo, elegir personaje, pruebas, partida, fin).
+
 ## Arquitectura
 
 Todo el código está en `source/`, organizado en carpetas por responsabilidad. Cada archivo tiene una sola responsabilidad y se carga con `import "carpeta/archivo"` desde `main.lua`. Los módulos son **tablas globales** (`Config`, `Pool`, `Collision`, `Energy`, `Round`, `Player`, `Camera`, `Map`, `WeaponTypes`, `Weapon`, `Enemy`, `Projectile`, `Ranged`, `Combat`, etc.). Las constantes van en mayúsculas al inicio del módulo, sin números sueltos en el código.

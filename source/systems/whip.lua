@@ -4,9 +4,9 @@
 local gfx = playdate.graphics
 
 Whip = {
-    BASE_COOLDOWN = 1.6,  -- segundos entre golpes sin energia
-    MIN_COOLDOWN = 0.6,   -- segundos entre golpes con energia llena
-    SWING_TIME = 0.25,    -- cuanto dura un golpe (se estira y se retrae)
+    BASE_COOLDOWN = 2.0,  -- segundos entre golpes sin energia
+    MIN_COOLDOWN = 1.0,   -- segundos entre golpes con energia llena (con 0.6 estaba casi siempre en el aire)
+    SWING_TIME = 0.4,     -- cuanto dura un golpe (se estira y se retrae); con 0.25 casi no se veia la animacion
     LENGTH = 70,          -- alcance maximo en pixeles (la mejora "Alcance" lo aumenta)
     SWEEP_DEGREES = 40,   -- cuanto baja la punta durante el golpe (de arriba hacia abajo)
     BEND = 6,             -- cuanto se curva el cuerpo del latigo hacia arriba, en pixeles
@@ -24,6 +24,8 @@ Whip = {
     WAVE_WIDTH = 0.22,    -- que tan ancha es esa lazada (fraccion del largo del latigo)
     WAVE_TRAVEL = 0.4,    -- en que parte del golpe la lazada llega a la punta (0 a 1)
     FRINGE_LENGTH = 7,    -- largo del fleco de la punta
+    MAX_LEVEL = 3,        -- nivel maximo (las mejoras "Latigo +" lo suben)
+    LEVEL_REACH = 0.2,    -- cuanto mas largo es el latigo en cada nivel (+20%)
 }
 
 -- El latigo empieza apagado: el jugador lo consigue como una mejora al subir de nivel (Upgrades),
@@ -46,6 +48,7 @@ Whip.drawStyle = "BRAID"
 
 function Whip.reset()
     Whip.unlocked = Whip.startUnlocked
+    Whip.level = 1      -- sube con la mejora "Latigo +"
     Whip.cooldown = 0   -- tiempo que falta para el proximo golpe
     Whip.timer = 0      -- tiempo que le queda al golpe en curso (0 = no hay golpe)
     Whip.swingId = 0    -- numero del golpe en curso; cada enemigo recuerda el ultimo que lo golpeo
@@ -54,6 +57,16 @@ function Whip.reset()
     Whip.theta = 0      -- angulo actual del golpe (radianes; positivo = hacia abajo)
     Whip.hits = Whip.hits or {} -- circulos de dano {x, y, r}; se crean una vez y se reutilizan
     Whip.hitCount = 0   -- cuantos de Whip.hits estan en uso este cuadro
+end
+
+-- Alcance maximo actual, en pixeles: crece con el nivel y con la mejora "Alcance"
+local function maxReach()
+    return Whip.LENGTH * Stats.reachMult * (1 + Whip.LEVEL_REACH * (Whip.level - 1))
+end
+
+-- Dano de cada golpe: +1 por cada nivel despues del primero
+function Whip.damage()
+    return Whip.DAMAGE + (Whip.level - 1)
 end
 
 -- Punto del latigo (en coordenadas de mundo) a la fraccion f de su largo actual: 0 es el jugador y
@@ -92,6 +105,7 @@ end
 local function startSwing()
     Whip.side = chooseSide() -- antes de sumar el golpe: chooseSide mira si ya hubo uno
     Whip.swingId = Whip.swingId + 1
+    Sound.play("whip")
     Whip.timer = Whip.SWING_TIME
     -- igual que Ranged.update: mas energia, menos espera entre golpes
     Whip.cooldown = Whip.BASE_COOLDOWN - (Whip.BASE_COOLDOWN - Whip.MIN_COOLDOWN) * Energy.ratio()
@@ -107,7 +121,7 @@ local function placeHits()
     end
     local progress = 1 - Whip.timer / Whip.SWING_TIME -- 0 al empezar, 1 al terminar
     -- se estira rapido (llega al maximo cerca del 30% del golpe) y se retrae mas despacio
-    local maxLength = Whip.LENGTH * Stats.reachMult
+    local maxLength = maxReach()
     Whip.ext = maxLength * math.sin(math.pi * progress ^ 0.6)
     Whip.theta = math.rad((progress - 0.5) * Whip.SWEEP_DEGREES)
 
@@ -169,7 +183,7 @@ end
 -- primero los blancos (un poco mas grandes) y encima los negros. Es mas delgada mientras el latigo
 -- aun no se estira del todo.
 local function drawArcStyle()
-    local stretch = math.min(1, Whip.ext / (Whip.LENGTH * Stats.reachMult) * 1.5)
+    local stretch = math.min(1, Whip.ext / maxReach() * 1.5)
     for pass = 1, 2 do
         if pass == 1 then
             gfx.setColor(gfx.kColorWhite)
@@ -190,7 +204,7 @@ end
 -- con borde blanco que se afina hasta la punta, con rayitas blancas cruzadas que imitan la trenza, y
 -- unos flecos al final. Todo se hace con circulos y lineas sobre la curva (la misma de la zona de dano).
 local function drawBraidStyle()
-    local stretch = math.min(1, Whip.ext / (Whip.LENGTH * Stats.reachMult) * 1.5)
+    local stretch = math.min(1, Whip.ext / maxReach() * 1.5)
     local handleEnd = math.min(0.4, Whip.HANDLE_LENGTH / Whip.ext) -- fraccion del largo que ocupa el mango
 
     -- 1) el cuerpo del latigo: primero todo el borde blanco, luego todo el negro

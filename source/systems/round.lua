@@ -1,6 +1,7 @@
 -- Rondas: temporizador que cuenta hacia atras.
 Round = {
-    TIME_LIMIT = 30, -- segundos que dura cada ronda
+    DEFAULT_TIME_LIMIT = 30, -- duracion normal de una ronda
+    TIME_LIMIT = 30, -- segundos que dura cada ronda (la pantalla de pruebas lo puede cambiar)
     timeLeft = 30,
     number = 1,
     startNumber = 1, -- ronda con la que empieza cada partida (la pantalla de pruebas la puede cambiar)

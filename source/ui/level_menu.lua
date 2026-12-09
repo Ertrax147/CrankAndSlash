@@ -48,6 +48,7 @@ end
 -- Abre el menu: elige las opciones al azar y gasta uno de los niveles pendientes
 local function open()
     choices = Upgrades.pickChoices()
+    Sound.play("levelup")
     cursor = 1
     pending = pending - 1
 end
@@ -60,14 +61,15 @@ end
 -- Mientras el menu esta abierto: arriba/abajo mueve el cursor y A elige la mejora.
 -- Si se subieron varios niveles de golpe, al elegir se abre el menu del siguiente.
 function LevelMenu.update()
-    if playdate.buttonJustPressed(playdate.kButtonUp) then cursor = cursor - 1 end
-    if playdate.buttonJustPressed(playdate.kButtonDown) then cursor = cursor + 1 end
+    if playdate.buttonJustPressed(playdate.kButtonUp) then cursor = cursor - 1; Sound.play("move") end
+    if playdate.buttonJustPressed(playdate.kButtonDown) then cursor = cursor + 1; Sound.play("move") end
     if cursor < 1 then cursor = #choices end
     if cursor > #choices then cursor = 1 end
 
     if playdate.buttonJustPressed(playdate.kButtonA) then
         local chosen = choices[cursor]
         chosen.apply()
+        Sound.play("select")
         Notices.show("upgrade", chosen.name .. ": " .. chosen.text)
         choices = nil
         if pending > 0 then open() end
